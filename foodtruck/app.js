@@ -966,7 +966,13 @@ $("#rewards").addEventListener("click", (e) => {
   if (!b) return;
   const r = REWARDS.find((x) => x.id === b.dataset.redeem);
   if (state.points < r.pts) return;
-  if (!confirm(`Échanger ${r.pts} points contre : ${r.label} ?`)) return;
+  // Confirmation en deux temps (sans boîte de dialogue du navigateur)
+  if (b.dataset.armed !== "1") {
+    b.dataset.armed = "1";
+    b.textContent = `Confirmer −${r.pts} pts`;
+    setTimeout(() => { if (b.isConnected) { b.dataset.armed = ""; b.textContent = "Échanger"; } }, 4000);
+    return;
+  }
   state.points -= r.pts;
   state.coupons.push({ id: uid(), rid: r.id, used: false });
   save(); renderLoyalty();
