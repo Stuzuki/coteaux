@@ -1,5 +1,5 @@
 "use strict";
-/* Le Truck des Coteaux — vitrine + commande + fidélité + privatisation.
+/* L'Imprévu (food truck) — vitrine + commande + fidélité + privatisation.
    Tout fonctionne côté navigateur (localStorage) : idéal pour une démo ou
    pour brancher plus tard un vrai back-office (paiement, cuisine, e-mails). */
 
@@ -43,13 +43,13 @@ function toast(msg) {
 // Planning du truck
 // ================================================================
 const SCHEDULE = {
-  0: { place: "Base de loisirs du Lac", address: "Chemin du Lac, Saint-Coteau", services: [["11:30", "16:00"]] },
+  0: { place: "Base de loisirs du Lac", address: "Chemin du Lac, Saint-Martin", services: [["11:30", "16:00"]] },
   1: null,
-  2: { place: "Parc d'activités des Coteaux", address: "Rue de l'Industrie, Val-de-Coteau", services: [["11:30", "14:00"]] },
-  3: { place: "Place de la Mairie", address: "Centre-ville, Saint-Coteau", services: [["11:30", "14:00"], ["18:30", "21:30"]] },
-  4: { place: "Esplanade de la Gare", address: "Avenue de la Gare, Val-de-Coteau", services: [["11:30", "14:00"]] },
+  2: { place: "Parc d'activités du Moulin", address: "Rue de l'Industrie, Val-Fleuri", services: [["11:30", "14:00"]] },
+  3: { place: "Place de la Mairie", address: "Centre-ville, Saint-Martin", services: [["11:30", "14:00"], ["18:30", "21:30"]] },
+  4: { place: "Esplanade de la Gare", address: "Avenue de la Gare, Val-Fleuri", services: [["11:30", "14:00"]] },
   5: { place: "Brasserie du Val", address: "2 route du Val, Les Vignes", services: [["11:30", "14:00"], ["18:30", "22:30"]] },
-  6: { place: "Marché des Producteurs", address: "Halle aux grains, Saint-Coteau", services: [["10:00", "14:30"], ["18:30", "22:30"]] },
+  6: { place: "Marché des Producteurs", address: "Halle aux grains, Saint-Martin", services: [["10:00", "14:30"], ["18:30", "22:30"]] },
 };
 const ORDER_CUTOFF = 15 * MIN; // fin des commandes 15 min avant la fermeture
 const PREP_TIME = 20 * MIN;    // premier créneau possible
@@ -85,7 +85,7 @@ function truckStatus(now = new Date()) {
 // ================================================================
 const CATEGORIES = [
   { id: "burgers", label: "Burgers", emoji: "🍔" },
-  { id: "wraps", label: "Wraps & salades", emoji: "🌯" },
+  { id: "wraps", label: "Brochettes & wraps", emoji: "🍢" },
   { id: "sides", label: "À côté", emoji: "🍟" },
   { id: "drinks", label: "Boissons", emoji: "🥤" },
   { id: "desserts", label: "Desserts", emoji: "🍪" },
@@ -116,7 +116,7 @@ const G = {
     choices: [
       { id: "lim", label: "Limonade artisanale citron", emoji: "🍋" },
       { id: "limf", label: "Limonade framboise", emoji: "🍓" },
-      { id: "pomme", label: "Jus de pomme du coteau", emoji: "🍎" },
+      { id: "pomme", label: "Jus de pomme du verger", emoji: "🍎" },
       { id: "cola", label: "Cola", emoji: "🥤" },
       { id: "colaz", label: "Cola zéro", emoji: "🥤" },
       { id: "eau", label: "Eau minérale", emoji: "💧" },
@@ -157,7 +157,7 @@ const G = {
 const BURGER = [G.formule, G.side, G.drink, G.pain, G.cuisson, G.extras];
 
 const PRODUCTS = [
-  { id: "classic", cat: "burgers", name: "Le Coteau Classic", emoji: "🍔", bg: "#ffe2b8", price: 9.9, tags: ["best"],
+  { id: "classic", cat: "burgers", name: "L'Imprévu Classic", emoji: "🍔", bg: "#ffe2b8", price: 9.9, tags: ["best"],
     desc: "Bœuf de la ferme des Tilleuls 150 g, cheddar affiné, oignons confits, cornichons, sauce maison.",
     kcal: 690, allergens: ["gluten", "lait", "œuf", "moutarde"], groups: BURGER,
     removable: ["Cheddar", "Oignons confits", "Cornichons", "Salade", "Sauce maison"] },
@@ -173,10 +173,17 @@ const PRODUCTS = [
     desc: "Filet de poulet fermier pané au corn-flakes, chou rouge croquant, mayo citronnée.",
     kcal: 720, allergens: ["gluten", "œuf"], groups: [G.formule, G.side, G.drink, G.pain, G.extras],
     removable: ["Chou rouge", "Mayo citronnée", "Salade"] },
-  { id: "veggie", cat: "burgers", name: "Le Veggie des Coteaux", emoji: "🥬", bg: "#d9f2c9", price: 10.5, tags: ["veg"],
+  { id: "veggie", cat: "burgers", name: "Le Veggie du Chef", emoji: "🥬", bg: "#d9f2c9", price: 10.5, tags: ["veg"],
     desc: "Galette pois chiches & betterave, chèvre frais, roquette, pickles d'oignon rouge, miel.",
     kcal: 610, allergens: ["gluten", "lait", "sésame"], groups: [G.formule, G.side, G.drink, G.pain, G.extras],
     removable: ["Chèvre", "Miel", "Pickles d'oignon"] },
+  { id: "brochette", cat: "wraps", name: "Brochettes du chef ×2", emoji: "🍢", bg: "#ffd8b8", price: 9.5, tags: ["new"],
+    desc: "Poulet fermier mariné au paprika fumé, poivrons et oignons grillés à la plancha.",
+    kcal: 560, allergens: ["moutarde"], groups: [G.formule, G.side, G.drink, G.sauces],
+    removable: ["Poivrons", "Oignons"] },
+  { id: "brochette-v", cat: "wraps", name: "Brochettes halloumi & légumes ×2", emoji: "🧀", bg: "#f6efc4", price: 9.2, tags: ["veg"],
+    desc: "Halloumi grillé, courgette, tomate cerise, marinade citron-thym.",
+    kcal: 510, allergens: ["lait"], groups: [G.formule, G.side, G.drink, G.sauces] },
   { id: "wrap", cat: "wraps", name: "Wrap falafel", emoji: "🌯", bg: "#e7f0c6", price: 8.9, tags: ["veg"],
     desc: "Falafels maison, houmous, crudités, menthe fraîche, sauce yaourt.",
     kcal: 540, allergens: ["gluten", "lait", "sésame"], groups: [G.formule, G.side, G.drink],
@@ -201,7 +208,7 @@ const PRODUCTS = [
   { id: "limonade", cat: "drinks", name: "Limonade artisanale", emoji: "🍋", bg: "#fff6b3", price: 3.5, tags: ["best"],
     desc: "Brassée dans la vallée, peu sucrée.", kcal: 120, allergens: [],
     groups: [{ id: "parfum", label: "Parfum", type: "one", always: true, choices: [{ id: "citron", label: "Citron" }, { id: "framboise", label: "Framboise" }, { id: "gingembre", label: "Gingembre" }] }, G.size33] },
-  { id: "pomme", cat: "drinks", name: "Jus de pomme du coteau", emoji: "🍎", bg: "#ffd6cf", price: 3.2, tags: [],
+  { id: "pomme", cat: "drinks", name: "Jus de pomme du verger", emoji: "🍎", bg: "#ffd6cf", price: 3.2, tags: [],
     desc: "Pur jus pressé au verger voisin.", kcal: 110, allergens: [], groups: [G.size33] },
   { id: "soda", cat: "drinks", name: "Soda", emoji: "🥤", bg: "#e2e6ff", price: 2.8, tags: [],
     desc: "33 cl, bien frais.", kcal: 140, allergens: [],
@@ -216,7 +223,7 @@ const PRODUCTS = [
   { id: "glace", cat: "desserts", name: "Glace fermière", emoji: "🍦", bg: "#fde2ef", price: 3.9, tags: [],
     desc: "Deux boules, lait de la ferme du Val.", kcal: 300, allergens: ["lait"],
     groups: [{ id: "parfum", label: "Parfums", type: "one", always: true, choices: [{ id: "vanille", label: "Vanille" }, { id: "choco", label: "Chocolat" }, { id: "fraise", label: "Fraise" }, { id: "mix", label: "Vanille & chocolat" }] }] },
-  { id: "ptit", cat: "kids", name: "Menu P'tit Coteau", emoji: "🧒", bg: "#dff3ff", price: 7.5, tags: [],
+  { id: "ptit", cat: "kids", name: "Menu P'tit Imprévu", emoji: "🧒", bg: "#dff3ff", price: 7.5, tags: [],
     desc: "Un plat, un accompagnement, une boisson et une surprise en bois à collectionner.",
     kcal: 520, allergens: ["gluten", "lait"],
     groups: [
@@ -264,14 +271,14 @@ function describe(p, sel, rm = []) {
 // ================================================================
 const PROMOS = {
   BIENVENUE: { label: "−10 % sur votre première commande", apply: (sub) => (state.orders.length ? { err: "Code réservé à la première commande." } : { amount: round2(sub * 0.1) }) },
-  COTEAUX5: { label: "−5 € dès 30 € d'achat", apply: (sub) => (sub >= 30 ? { amount: 5 } : { err: `Encore ${euro(30 - sub)} pour profiter de ce code.` }) },
+  IMPREVU5: { label: "−5 € dès 30 € d'achat", apply: (sub) => (sub >= 30 ? { amount: 5 } : { err: `Encore ${euro(30 - sub)} pour profiter de ce code.` }) },
 };
 const REWARDS = [
   { id: "frites", pts: 150, label: "Frites maison", emoji: "🍟", pid: "frites" },
   { id: "boisson", pts: 200, label: "Limonade artisanale", emoji: "🍋", pid: "limonade" },
   { id: "dessert", pts: 250, label: "Cookie géant", emoji: "🍪", pid: "cookie" },
-  { id: "burger", pts: 450, label: "Le Coteau Classic", emoji: "🍔", pid: "classic" },
-  { id: "menu", pts: 600, label: "Menu Coteau Classic", emoji: "🎁", pid: "classic", sel: { formule: "menu" } },
+  { id: "burger", pts: 450, label: "L'Imprévu Classic", emoji: "🍔", pid: "classic" },
+  { id: "menu", pts: 600, label: "Menu Imprévu Classic", emoji: "🎁", pid: "classic", sel: { formule: "menu" } },
 ];
 const LEVELS = [
   { min: 0, name: "Gourmand", emoji: "🥉" },
@@ -300,7 +307,7 @@ const state = {
 };
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch {}
 state.cart = state.cart.filter((l) => P[l.pid]);
-if (!state.memberId) state.memberId = `TDC-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+if (!state.memberId) state.memberId = `IMP-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 save();
 
@@ -571,7 +578,7 @@ function renderHome() {
   const offers = [
     { cls: "offer--red", kicker: "Code BIENVENUE", title: "−10 % sur votre 1ʳᵉ commande", btn: "Appliquer", act: "promo:BIENVENUE", emoji: "🎉" },
     { cls: "offer--yellow", kicker: "Burger du mois", title: "Le Montagnard est de retour", btn: "Je le veux", act: "open:montagnard", emoji: "🧀" },
-    { cls: "offer--green", kicker: "Code COTEAUX5", title: "−5 € dès 30 € d'achat", btn: "Appliquer", act: "promo:COTEAUX5", emoji: "💸" },
+    { cls: "offer--green", kicker: "Code IMPREVU5", title: "−5 € dès 30 € d'achat", btn: "Appliquer", act: "promo:IMPREVU5", emoji: "💸" },
     { cls: "offer--dark", kicker: "Fidélité", title: `Vous avez ${state.points} points`, btn: "Mes récompenses", act: "go:fidelite", emoji: "⭐" },
   ];
   $("#offers").innerHTML = offers.map((o) => `
@@ -878,7 +885,7 @@ function tick() {
       toast(`🔔 Commande n° ${o.num} prête !`);
       navigator.vibrate?.([200, 100, 200]);
       if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
-        try { new Notification("Le Truck des Coteaux", { body: `Votre commande n° ${o.num} est prête !`, icon: "icons/icon-192.png" }); } catch {}
+        try { new Notification("L'Imprévu", { body: `Votre commande n° ${o.num} est prête !`, icon: "icons/icon-192.png" }); } catch {}
       }
     }
     lastStatus[o.id] = s;
@@ -1127,7 +1134,7 @@ function route() {
   renderCart();
   if (changed) window.scrollTo({ top: 0 });
   if (name !== "commandes") justPlaced = null;
-  document.title = { accueil: "Le Truck des Coteaux", menu: "La carte · Le Truck des Coteaux", commande: "Commande · Le Truck des Coteaux", commandes: "Mes commandes · Le Truck des Coteaux", fidelite: "Fidélité · Le Truck des Coteaux", reserver: "Privatiser · Le Truck des Coteaux" }[name];
+  document.title = { accueil: "L'Imprévu", menu: "La carte · L'Imprévu", commande: "Commande · L'Imprévu", commandes: "Mes commandes · L'Imprévu", fidelite: "Fidélité · L'Imprévu", reserver: "Privatiser · L'Imprévu" }[name];
 }
 function renderView() {
   ({ accueil: renderHome, menu: renderMenu, commande: renderCheckout, commandes: renderOrders, fidelite: renderLoyalty, reserver: renderBooking })[currentRoute]();
