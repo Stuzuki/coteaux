@@ -371,6 +371,19 @@
           ${fText("github.owner", "Compte GitHub")}${fText("github.repo", "Dépôt")}${fText("github.branch", "Branche")}${fText("github.dir", "Dossier du site")}
         </div>
       </section>
+      <section class="ablock"><h3>Mot de passe admin</h3>
+        ${session.mode !== "github" ? `<p class="muted ablock__intro">En mode démo, le mot de passe est « ${DEMO_PASSWORD} ». Sur le vrai site, vous choisirez le vôtre ici.</p>` : `
+        <p class="muted ablock__intro">${published?.security?.lock ? "✅ Un mot de passe est défini. Vous pouvez le changer ici." : "Choisissez un mot de passe pour ne plus avoir à coller la clé GitHub."} Il chiffre votre clé GitHub, qui est enregistrée dans le site : choisissez-le long et unique (10 caractères minimum, par exemple trois mots et un chiffre).</p>
+        <div class="agrid">
+          <label class="af"><span>Nouveau mot de passe</span><input type="password" id="apw1" autocomplete="new-password" /></label>
+          <label class="af"><span>Confirmer</span><input type="password" id="apw2" autocomplete="new-password" /></label>
+        </div>
+        <p class="form-msg form-msg--err" id="apwMsg" role="alert"></p>
+        <div class="aimg__btns">
+          ${btn("setpw", published?.security?.lock ? "Changer le mot de passe" : "Définir le mot de passe", "", "abtn--primary")}
+          ${published?.security?.lock ? btn("delpw", "Supprimer le mot de passe", "", "abtn--danger") : ""}
+        </div>`}
+      </section>
       <section class="ablock"><h3>Sauvegarde</h3>
         <p class="muted ablock__intro">Tout le contenu du site tient dans un seul fichier. Gardez-en une copie de temps en temps.</p>
         <div class="aimg__btns">
@@ -455,7 +468,21 @@
       <img src="${ea(logo)}" alt="" width="84" height="84" />
       <h1>Espace admin</h1>
       ${cfg ? `
-        <p class="muted">Seules les personnes qui ont une <b>clé GitHub</b> avec le droit de modifier le dépôt <b>${ea(cfg.owner)}/${ea(cfg.repo)}</b> peuvent changer le site.</p>
+        ${published?.security?.lock ? `
+        <form id="loginForm" class="alogin__form">
+          <label class="field"><span>Mot de passe admin</span><input type="password" name="password" autocomplete="current-password" required /></label>
+          <label class="af-check"><input type="checkbox" name="remember" checked /><span>Rester connecté sur cet appareil</span></label>
+          <button class="btn btn--primary btn--lg btn--block" type="submit">Se connecter</button>
+          <p class="form-msg form-msg--err" id="loginErr" role="alert"></p>
+        </form>
+        <details class="ahelp"><summary>Mot de passe oublié ou clé expirée ?</summary>
+          <p>Connectez-vous avec une clé GitHub (voir ci-dessous), puis définissez un nouveau mot de passe dans <b>Réglages</b>.</p>
+          <form id="loginForm" class="alogin__form" data-alt="1">
+            <label class="field"><span>Clé GitHub</span><input type="password" name="token" autocomplete="off" required placeholder="github_pat_…" /></label>
+            <button class="btn btn--ghost btn--block" type="submit">Se connecter avec la clé</button>
+          </form>
+        </details>` : `
+        <p class="muted">Première connexion : utilisez une <b>clé GitHub</b> avec le droit de modifier le dépôt <b>${ea(cfg.owner)}/${ea(cfg.repo)}</b>. Ensuite, vous pourrez choisir un mot de passe dans <b>Réglages</b>.</p>
         <form id="loginForm" class="alogin__form">
           <label class="field"><span>Clé GitHub</span><input type="password" name="token" autocomplete="off" required placeholder="github_pat_…" /></label>
           <label class="af-check"><input type="checkbox" name="remember" checked /><span>Rester connecté sur cet appareil</span></label>
@@ -469,7 +496,7 @@
             <li><b>Permissions</b> → Repository permissions → <b>Contents</b> : « Read and write ».</li>
             <li>Générez la clé, copiez-la (elle commence par <code>github_pat_</code>) et collez-la ici. Ne la donnez à personne.</li>
           </ol>
-        </details>` : `
+        </details>`}` : `
         <p class="muted">Mode démonstration : le site n'est pas encore sur GitHub Pages, donc les modifications restent sur cet appareil.</p>
         <form id="loginForm" class="alogin__form">
           <label class="field"><span>Mot de passe de démo</span><input type="password" name="password" autocomplete="off" required /></label>
@@ -720,7 +747,24 @@
         site = structuredClone(published);
         return changed(true);
       case "publish":
-        return publish();
+        return publish(null);
+      case "setpw": {
+        const p1 = $("#apw1").value, p2 = $("#apw2").value, msg = $("#apwMsg");
+        msg.textContent = "";
+        const pb = passwordProblem(p1);
+        if (pb) { msg.textContent = pb; return; }
+        if (p1 !== p2) { msg.textContent = "Les deux mots de passe ne sont pas identiques."; return; }
+        b.disabled = true; b.textContent = "Chiffrement…";
+        lockToken(session.token, p1).then((lock) => {
+          site.security = { lock };
+          return publish("Mot de passe enregistré ✅ Utilisez-le pour vous connecter.");
+        }).catch(() => { toast("Impossible de chiffrer la clé sur ce navigateur."); renderEditor(); });
+        return;
+      }
+      case "delpw":
+        if (!armed(b, "Confirmer la suppression")) return;
+        delete site.security;
+        return publish("Mot de passe supprimé : la connexion se fera avec la clé GitHub.");
       case "logout":
         if (isDirty() && !armed(b, "Non publié : confirmer")) return;
         session = null;
@@ -750,28 +794,30 @@
     if (e.target.id !== "loginForm") return;
     e.preventDefault();
     const f = e.target;
-    const err = $("#loginErr");
+    const err = $("#loginErr") || { textContent: "" };
     err.textContent = "";
     const cfg = repoConfig();
     const submit = f.querySelector('[type="submit"]');
+    const lock = published?.security?.lock;
+    const remember = f.remember ? f.remember.checked : true;
     if (!cfg) {
       if (f.password.value !== DEMO_PASSWORD) { err.textContent = "Mot de passe incorrect."; return; }
       session = { mode: "demo" };
       storeSession(session, false);
     } else {
-      const token = f.token.value.trim();
-      if (!token) return;
       submit.disabled = true;
       submit.textContent = "Vérification…";
       try {
-        const r = await gh("", { token });
-        if (!r.ok) throw new Error(r.status === 401 ? "Clé GitHub invalide ou expirée." : `Cette clé ne donne pas accès au dépôt ${cfg.owner}/${cfg.repo}.`);
-        const repo = await r.json();
-        if (!repo.permissions?.push) throw new Error("Cette clé ne donne pas le droit de modifier le dépôt.");
-        let login = "";
-        try { const u = await gh("https://api.github.com/user", { token }); if (u.ok) login = (await u.json()).login || ""; } catch {}
-        session = { mode: "github", token, login, defaultBranch: repo.default_branch };
-        storeSession(session, f.remember.checked);
+        let token;
+        if (f.password) {
+          if (!lock) throw new Error("Aucun mot de passe n'est encore défini : connectez-vous avec la clé GitHub.");
+          try { token = await unlockToken(lock, f.password.value); }
+          catch { throw new Error("Mot de passe incorrect."); }
+        } else {
+          token = f.token.value.trim();
+        }
+        if (!token) throw new Error("Indiquez votre clé GitHub.");
+        await loginWithToken(token, remember, cfg, !!f.password);
       } catch (ex) {
         err.textContent = ex.message || "Connexion impossible.";
         submit.disabled = false;
@@ -787,6 +833,53 @@
     updateBar();
     render();
     toast("Bienvenue dans l'espace admin !");
+  }
+
+  async function loginWithToken(token, remember, cfg, viaPassword) {
+    const r = await gh("", { token });
+    if (!r.ok) {
+      if (r.status === 401) throw new Error(viaPassword ? "La clé GitHub enregistrée a expiré : connectez-vous avec une nouvelle clé, puis redéfinissez le mot de passe dans Réglages." : "Clé GitHub invalide ou expirée.");
+      throw new Error(`Cette clé ne donne pas accès au dépôt ${cfg.owner}/${cfg.repo}.`);
+    }
+    const repo = await r.json();
+    if (!repo.permissions?.push) throw new Error("Cette clé ne donne pas le droit de modifier le dépôt.");
+    let login = "";
+    try { const u = await gh("https://api.github.com/user", { token }); if (u.ok) login = (await u.json()).login || ""; } catch {}
+    session = { mode: "github", token, login, defaultBranch: repo.default_branch };
+    storeSession(session, remember);
+  }
+
+  // ---------- Mot de passe admin : la clé GitHub est chiffrée avec ----------
+  // PBKDF2 (600 000 tours) + AES-GCM. Sans le bon mot de passe, la clé
+  // enregistrée dans data/site.json est illisible.
+  const PW_ITER = 600000;
+  const WEAK = ["admin", "administrateur", "motdepasse", "password", "azerty", "qwerty", "imprevu", "limprevu", "foodtruck", "123456"];
+  const toB64 = (buf) => { let bin = ""; new Uint8Array(buf).forEach((x) => (bin += String.fromCharCode(x))); return btoa(bin); };
+  const fromB64 = (str) => Uint8Array.from(atob(str), (c) => c.charCodeAt(0));
+  async function deriveKey(pw, salt, iter) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+  async function lockToken(token, pw) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(pw, salt, PW_ITER);
+    const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(token));
+    return { v: 1, iter: PW_ITER, salt: toB64(salt), iv: toB64(iv), data: toB64(data) };
+  }
+  async function unlockToken(lock, pw) {
+    const key = await deriveKey(pw, fromB64(lock.salt), lock.iter || PW_ITER);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(lock.iv) }, key, fromB64(lock.data));
+    return new TextDecoder().decode(plain);
+  }
+  function passwordProblem(pw) {
+    const low = pw.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
+    if (pw.length < 10) return "Au moins 10 caractères.";
+    const rest = WEAK.reduce((x, w) => x.split(w).join(""), low);
+    if (rest.length < 6 || /^\d+$/.test(rest) && rest.length < 8) return "Trop facile à deviner : évitez « admin », le nom du truck, « motdepasse »…";
+    if (/^\d+$/.test(pw)) return "Pas uniquement des chiffres.";
+    if (new Set(pw).size < 5) return "Trop répétitif.";
+    return "";
   }
 
   // ---------- Images ----------
@@ -817,7 +910,7 @@
   }
 
   // ---------- Publication ----------
-  async function publish() {
+  async function publish(okMsg) {
     if (busy || !isDirty()) return;
     busy = true;
     renderEditor();
@@ -855,7 +948,7 @@
       refreshSite();
       renderEditor();
       updateBar();
-      toast(session.mode === "github" ? "✅ Publié ! Visible par tout le monde d'ici 1 à 2 minutes." : "✅ Enregistré (mode démo : sur cet appareil).");
+      toast(typeof okMsg === "string" ? okMsg : session.mode === "github" ? "✅ Publié ! Visible par tout le monde d'ici 1 à 2 minutes." : "✅ Enregistré (mode démo : sur cet appareil).");
     } catch (ex) {
       busy = false;
       renderEditor();
