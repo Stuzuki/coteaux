@@ -1,0 +1,20 @@
+{
+  "name": "Le Truck des Coteaux",
+  "short_name": "Truck Coteaux",
+  "description": "Commandez au food truck, cumulez des points, privatisez le truck.",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf5ea",
+  "theme_color": "#1f1a14",
+  "lang": "fr",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Commander", "url": "./#/menu" },
+    { "name": "Mes commandes", "url": "./#/commandes" }
+  ]
+}
