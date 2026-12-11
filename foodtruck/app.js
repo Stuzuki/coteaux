@@ -40,24 +40,64 @@ function toast(msg) {
 }
 
 // ================================================================
-// Planning du truck
+// Contenu du site : tout vient de data/site.json (modifiable en admin)
 // ================================================================
-const SCHEDULE = {
-  0: { place: "Base de loisirs du Lac", address: "Chemin du Lac, Saint-Martin", services: [["11:30", "16:00"]] },
-  1: null,
-  2: { place: "Parc d'activités du Moulin", address: "Rue de l'Industrie, Val-Fleuri", services: [["11:30", "14:00"]] },
-  3: { place: "Place de la Mairie", address: "Centre-ville, Saint-Martin", services: [["11:30", "14:00"], ["18:30", "21:30"]] },
-  4: { place: "Esplanade de la Gare", address: "Avenue de la Gare, Val-Fleuri", services: [["11:30", "14:00"]] },
-  5: { place: "Brasserie du Val", address: "2 route du Val, Les Vignes", services: [["11:30", "14:00"], ["18:30", "22:30"]] },
-  6: { place: "Marché des Producteurs", address: "Halle aux grains, Saint-Martin", services: [["10:00", "14:30"], ["18:30", "22:30"]] },
-};
-const ORDER_CUTOFF = 15 * MIN; // fin des commandes 15 min avant la fermeture
-const PREP_TIME = 20 * MIN;    // premier créneau possible
+let site = null;          // contenu affiché (publié, ou brouillon en mode admin)
+let published = null;     // dernière version publiée
+let SCHEDULE = [], CATEGORIES = [], PRODUCTS = [], P = {}, OPTION_GROUPS = {};
+let REWARDS = [], LEVELS = [], POINTS_PER_EURO = 10, WELCOME_POINTS = 0;
+let EVENT_TYPES = [], FORMULAS = [], TRAVEL_FEE = 0, MIN_BILLING = 0;
+let ORDER_CUTOFF = 15 * MIN, PREP_TIME = 20 * MIN, SLOT_STEP = 15 * MIN;
 
+const TAGS = { best: ["Best-seller", "tag--best"], new: ["Nouveau", "tag--new"], veg: ["Végé", "tag--veg"], spicy: ["Relevé", "tag--spicy"] };
+const ALLERGEN_NOTE = (p) => (p.allergens?.length ? `Allergènes : ${p.allergens.join(", ")}` : "Sans allergène majeur");
+
+// Une image ne peut être qu'un fichier du site ou une image importée (data:image/…)
+const safeImg = (src) => (typeof src === "string" && (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(src) || /^[\w./-]+\.(png|jpe?g|webp|gif|svg)$/i.test(src)) && !src.includes("..") ? src : "");
+function visual(p, cls = "") {
+  const src = safeImg(p.image);
+  return src ? `<img class="pimg ${cls}" src="${esc(src)}" alt="" loading="lazy" />` : `<span class="pemoji ${cls}">${esc(p.emoji || "🍽️")}</span>`;
+}
+
+function resolveGroup(g) {
+  if (typeof g === "string") return OPTION_GROUPS[g] || null;
+  return g && Array.isArray(g.choices) && g.choices.length ? g : null;
+}
+
+function applySite() {
+  const s = site;
+  SCHEDULE = s.schedule;
+  CATEGORIES = s.categories;
+  OPTION_GROUPS = s.optionGroups || {};
+  PRODUCTS = s.products.map((p) => ({ ...p, tags: p.tags || [], allergens: p.allergens || [], removable: p.removable || [], groups: (p.groups || []).map(resolveGroup).filter((g) => g && g.choices?.length) }));
+  P = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
+  REWARDS = (s.loyalty.rewards || []).filter((r) => P[r.pid]).sort((a, b) => a.pts - b.pts);
+  LEVELS = [...(s.loyalty.levels || [{ min: 0, name: "Membre", emoji: "⭐" }])].sort((a, b) => a.min - b.min);
+  POINTS_PER_EURO = Number(s.loyalty.pointsPerEuro) || 0;
+  WELCOME_POINTS = Number(s.loyalty.welcome) || 0;
+  EVENT_TYPES = s.events.types || [];
+  FORMULAS = s.events.formulas || [];
+  TRAVEL_FEE = Number(s.events.travelFee) || 0;
+  MIN_BILLING = Number(s.events.minBilling) || 0;
+  ORDER_CUTOFF = (Number(s.ordering.cutoffMin) || 0) * MIN;
+  PREP_TIME = (Number(s.ordering.prepMin) || 0) * MIN;
+  SLOT_STEP = Math.max(5, Number(s.ordering.slotMin) || 15) * MIN;
+  if (state.points == null) { state.points = WELCOME_POINTS; save(); }
+  state.cart = state.cart.filter((l) => P[l.pid]);
+  const root = document.documentElement.style;
+  const t = s.theme || {};
+  if (t.red) { root.setProperty("--red", t.red); root.setProperty("--red-dark", `color-mix(in srgb, ${t.red} 82%, black)`); }
+  if (t.yellow) root.setProperty("--yellow", t.yellow);
+  if (t.green) root.setProperty("--green", t.green);
+  if (t.bg) root.setProperty("--bg", t.bg);
+  if (t.ink) root.setProperty("--ink", t.ink);
+}
+
+// ---------- Planning ----------
 function servicesOn(date) {
   const day = SCHEDULE[date.getDay()];
-  if (!day) return [];
-  return day.services.map(([a, b]) => {
+  if (!day || !day.open) return [];
+  return (day.services || []).filter(([a, b]) => a && b).map(([a, b]) => {
     const [ha, ma] = a.split(":").map(Number);
     const [hb, mb] = b.split(":").map(Number);
     return {
@@ -66,7 +106,7 @@ function servicesOn(date) {
       place: day.place,
       address: day.address,
     };
-  });
+  }).sort((x, y) => x.start - y.start);
 }
 
 function truckStatus(now = new Date()) {
@@ -80,175 +120,21 @@ function truckStatus(now = new Date()) {
   return { open: false };
 }
 
-// ================================================================
-// Carte
-// ================================================================
-const CATEGORIES = [
-  { id: "burgers", label: "Burgers", emoji: "🍔" },
-  { id: "wraps", label: "Brochettes & wraps", emoji: "🍢" },
-  { id: "sides", label: "À côté", emoji: "🍟" },
-  { id: "drinks", label: "Boissons", emoji: "🥤" },
-  { id: "desserts", label: "Desserts", emoji: "🍪" },
-  { id: "kids", label: "Enfants", emoji: "🧒" },
-];
-
+// ---------- Options des produits ----------
 const inMenu = (sel) => sel.formule && sel.formule !== "seul";
-const G = {
-  formule: {
-    id: "formule", label: "Formule", type: "one",
-    choices: [
-      { id: "seul", label: "Seul" },
-      { id: "menu", label: "En menu", sub: "Accompagnement + boisson", price: 3.9 },
-      { id: "maxi", label: "Maxi menu", sub: "Grand accompagnement + grande boisson", price: 5.4 },
-    ],
-  },
-  side: {
-    id: "side", label: "Accompagnement", type: "one", when: inMenu, always: true,
-    choices: [
-      { id: "frites", label: "Frites maison", emoji: "🍟" },
-      { id: "patates", label: "Frites de patate douce", emoji: "🍠", price: 0.7 },
-      { id: "rings", label: "Onion rings", emoji: "🧅", price: 1 },
-      { id: "salade", label: "Petite salade", emoji: "🥗" },
-    ],
-  },
-  drink: {
-    id: "drink", label: "Boisson", type: "one", when: inMenu, always: true,
-    choices: [
-      { id: "lim", label: "Limonade artisanale citron", emoji: "🍋" },
-      { id: "limf", label: "Limonade framboise", emoji: "🍓" },
-      { id: "pomme", label: "Jus de pomme du verger", emoji: "🍎" },
-      { id: "cola", label: "Cola", emoji: "🥤" },
-      { id: "colaz", label: "Cola zéro", emoji: "🥤" },
-      { id: "eau", label: "Eau minérale", emoji: "💧" },
-    ],
-  },
-  pain: {
-    id: "pain", label: "Pain", type: "one",
-    choices: [{ id: "brioche", label: "Brioche du boulanger" }, { id: "sg", label: "Pain sans gluten", price: 1 }],
-  },
-  cuisson: {
-    id: "cuisson", label: "Cuisson du steak", type: "one",
-    choices: [{ id: "point", label: "À point" }, { id: "saignant", label: "Saignant" }, { id: "bien", label: "Bien cuit" }],
-  },
-  extras: {
-    id: "extras", label: "Suppléments", type: "many", max: 4,
-    choices: [
-      { id: "cheddar", label: "Cheddar affiné", price: 1 },
-      { id: "bacon", label: "Bacon fumé", price: 1.5 },
-      { id: "oeuf", label: "Œuf fermier", price: 1 },
-      { id: "double", label: "Double steak", price: 3.5 },
-      { id: "jalap", label: "Jalapeños", price: 0.8 },
-      { id: "avocat", label: "Avocat", price: 1.5 },
-    ],
-  },
-  sauces: {
-    id: "sauces", label: "Sauces", type: "many", max: 3,
-    choices: [
-      { id: "maison", label: "Sauce maison", price: 0.5 },
-      { id: "ketchup", label: "Ketchup", price: 0.5 },
-      { id: "mayo", label: "Mayonnaise fermière", price: 0.5 },
-      { id: "bbq", label: "Barbecue fumée", price: 0.5 },
-      { id: "andalouse", label: "Andalouse", price: 0.5 },
-    ],
-  },
-  size: { id: "size", label: "Taille", type: "one", choices: [{ id: "m", label: "Moyenne" }, { id: "l", label: "Grande", price: 1 }] },
-  size33: { id: "size", label: "Taille", type: "one", choices: [{ id: "m", label: "33 cl" }, { id: "l", label: "50 cl", price: 1 }] },
-};
-const BURGER = [G.formule, G.side, G.drink, G.pain, G.cuisson, G.extras];
-
-const PRODUCTS = [
-  { id: "classic", cat: "burgers", name: "L'Imprévu Classic", emoji: "🍔", bg: "#ffe2b8", price: 9.9, tags: ["best"],
-    desc: "Bœuf de la ferme des Tilleuls 150 g, cheddar affiné, oignons confits, cornichons, sauce maison.",
-    kcal: 690, allergens: ["gluten", "lait", "œuf", "moutarde"], groups: BURGER,
-    removable: ["Cheddar", "Oignons confits", "Cornichons", "Salade", "Sauce maison"] },
-  { id: "montagnard", cat: "burgers", name: "Le Montagnard", emoji: "🧀", bg: "#fff0b3", price: 12.5, tags: ["new"],
-    desc: "Bœuf 150 g, raclette fondue, lard fumé, pommes grenaille rôties, crème à l'ail des ours.",
-    kcal: 890, allergens: ["gluten", "lait"], groups: BURGER,
-    removable: ["Lard fumé", "Pommes grenaille", "Crème à l'ail"] },
-  { id: "fume", cat: "burgers", name: "Le Fumé BBQ", emoji: "🔥", bg: "#ffd0c2", price: 11.9, tags: ["spicy"],
-    desc: "Bœuf 150 g, bacon, onion ring, cheddar, sauce barbecue fumée au bois de hêtre, piment doux.",
-    kcal: 820, allergens: ["gluten", "lait", "moutarde", "céleri"], groups: BURGER,
-    removable: ["Bacon", "Onion ring", "Piment"] },
-  { id: "poulet", cat: "burgers", name: "Le Poulet Croustillant", emoji: "🍗", bg: "#ffe7c7", price: 10.9, tags: [],
-    desc: "Filet de poulet fermier pané au corn-flakes, chou rouge croquant, mayo citronnée.",
-    kcal: 720, allergens: ["gluten", "œuf"], groups: [G.formule, G.side, G.drink, G.pain, G.extras],
-    removable: ["Chou rouge", "Mayo citronnée", "Salade"] },
-  { id: "veggie", cat: "burgers", name: "Le Veggie du Chef", emoji: "🥬", bg: "#d9f2c9", price: 10.5, tags: ["veg"],
-    desc: "Galette pois chiches & betterave, chèvre frais, roquette, pickles d'oignon rouge, miel.",
-    kcal: 610, allergens: ["gluten", "lait", "sésame"], groups: [G.formule, G.side, G.drink, G.pain, G.extras],
-    removable: ["Chèvre", "Miel", "Pickles d'oignon"] },
-  { id: "brochette", cat: "wraps", name: "Brochettes du chef ×2", emoji: "🍢", bg: "#ffd8b8", price: 9.5, tags: ["new"],
-    desc: "Poulet fermier mariné au paprika fumé, poivrons et oignons grillés à la plancha.",
-    kcal: 560, allergens: ["moutarde"], groups: [G.formule, G.side, G.drink, G.sauces],
-    removable: ["Poivrons", "Oignons"] },
-  { id: "brochette-v", cat: "wraps", name: "Brochettes halloumi & légumes ×2", emoji: "🧀", bg: "#f6efc4", price: 9.2, tags: ["veg"],
-    desc: "Halloumi grillé, courgette, tomate cerise, marinade citron-thym.",
-    kcal: 510, allergens: ["lait"], groups: [G.formule, G.side, G.drink, G.sauces] },
-  { id: "wrap", cat: "wraps", name: "Wrap falafel", emoji: "🌯", bg: "#e7f0c6", price: 8.9, tags: ["veg"],
-    desc: "Falafels maison, houmous, crudités, menthe fraîche, sauce yaourt.",
-    kcal: 540, allergens: ["gluten", "lait", "sésame"], groups: [G.formule, G.side, G.drink],
-    removable: ["Sauce yaourt", "Menthe", "Crudités"] },
-  { id: "wrapc", cat: "wraps", name: "Wrap poulet César", emoji: "🌮", bg: "#fbe6c4", price: 9.2, tags: [],
-    desc: "Poulet fermier grillé, parmesan, croûtons, romaine, sauce César.",
-    kcal: 600, allergens: ["gluten", "lait", "œuf", "poisson"], groups: [G.formule, G.side, G.drink],
-    removable: ["Parmesan", "Croûtons"] },
-  { id: "salade", cat: "wraps", name: "Salade fermière", emoji: "🥗", bg: "#d6f0d0", price: 9.5, tags: ["veg"],
-    desc: "Jeunes pousses, chèvre chaud sur toast, noix, pomme, vinaigrette au cidre.",
-    kcal: 480, allergens: ["gluten", "lait", "fruits à coque"], groups: [],
-    removable: ["Noix", "Toast"] },
-  { id: "frites", cat: "sides", name: "Frites maison", emoji: "🍟", bg: "#fff1b0", price: 3.5, tags: ["best", "veg"],
-    desc: "Pommes de terre de chez Martin, coupées chaque matin, double cuisson.",
-    kcal: 380, allergens: [], groups: [G.size, G.sauces] },
-  { id: "patates", cat: "sides", name: "Frites de patate douce", emoji: "🍠", bg: "#ffd9bd", price: 4.2, tags: ["veg"],
-    desc: "Croustillantes, fleur de sel et paprika fumé.", kcal: 410, allergens: [], groups: [G.size, G.sauces] },
-  { id: "rings", cat: "sides", name: "Onion rings", emoji: "🧅", bg: "#fbe3c0", price: 4.5, tags: ["veg"],
-    desc: "Oignons doux en tempura à la bière blonde.", kcal: 450, allergens: ["gluten"], groups: [G.size, G.sauces] },
-  { id: "nuggets", cat: "sides", name: "Nuggets fermiers ×6", emoji: "🍗", bg: "#ffe5c4", price: 5.5, tags: [],
-    desc: "Filet de poulet fermier pané maison.", kcal: 420, allergens: ["gluten", "œuf"], groups: [G.sauces] },
-  { id: "limonade", cat: "drinks", name: "Limonade artisanale", emoji: "🍋", bg: "#fff6b3", price: 3.5, tags: ["best"],
-    desc: "Brassée dans la vallée, peu sucrée.", kcal: 120, allergens: [],
-    groups: [{ id: "parfum", label: "Parfum", type: "one", always: true, choices: [{ id: "citron", label: "Citron" }, { id: "framboise", label: "Framboise" }, { id: "gingembre", label: "Gingembre" }] }, G.size33] },
-  { id: "pomme", cat: "drinks", name: "Jus de pomme du verger", emoji: "🍎", bg: "#ffd6cf", price: 3.2, tags: [],
-    desc: "Pur jus pressé au verger voisin.", kcal: 110, allergens: [], groups: [G.size33] },
-  { id: "soda", cat: "drinks", name: "Soda", emoji: "🥤", bg: "#e2e6ff", price: 2.8, tags: [],
-    desc: "33 cl, bien frais.", kcal: 140, allergens: [],
-    groups: [{ id: "parfum", label: "Parfum", type: "one", always: true, choices: [{ id: "cola", label: "Cola" }, { id: "zero", label: "Cola zéro" }, { id: "orange", label: "Orange" }, { id: "the", label: "Thé glacé pêche" }] }] },
-  { id: "eau", cat: "drinks", name: "Eau minérale", emoji: "💧", bg: "#d7efff", price: 1.8, tags: [],
-    desc: "50 cl, plate ou gazeuse.", kcal: 0, allergens: [],
-    groups: [{ id: "type", label: "Type", type: "one", always: true, choices: [{ id: "plate", label: "Plate" }, { id: "gaz", label: "Gazeuse" }] }] },
-  { id: "cookie", cat: "desserts", name: "Cookie géant", emoji: "🍪", bg: "#f3dcc0", price: 2.9, tags: ["best"],
-    desc: "Chocolat noir et fleur de sel, encore tiède.", kcal: 420, allergens: ["gluten", "lait", "œuf"], groups: [] },
-  { id: "brownie", cat: "desserts", name: "Brownie noix de pécan", emoji: "🍫", bg: "#ead2c4", price: 3.5, tags: [],
-    desc: "Fondant à cœur, noix de pécan torréfiées.", kcal: 460, allergens: ["gluten", "lait", "œuf", "fruits à coque"], groups: [] },
-  { id: "glace", cat: "desserts", name: "Glace fermière", emoji: "🍦", bg: "#fde2ef", price: 3.9, tags: [],
-    desc: "Deux boules, lait de la ferme du Val.", kcal: 300, allergens: ["lait"],
-    groups: [{ id: "parfum", label: "Parfums", type: "one", always: true, choices: [{ id: "vanille", label: "Vanille" }, { id: "choco", label: "Chocolat" }, { id: "fraise", label: "Fraise" }, { id: "mix", label: "Vanille & chocolat" }] }] },
-  { id: "ptit", cat: "kids", name: "Menu P'tit Imprévu", emoji: "🧒", bg: "#dff3ff", price: 7.5, tags: [],
-    desc: "Un plat, un accompagnement, une boisson et une surprise en bois à collectionner.",
-    kcal: 520, allergens: ["gluten", "lait"],
-    groups: [
-      { id: "plat", label: "Plat", type: "one", always: true, choices: [{ id: "mini", label: "Mini cheeseburger", emoji: "🍔" }, { id: "nug", label: "4 nuggets fermiers", emoji: "🍗" }, { id: "wrapk", label: "Mini wrap veggie", emoji: "🌯" }] },
-      { id: "side", label: "Accompagnement", type: "one", always: true, choices: [{ id: "frites", label: "Petite frite", emoji: "🍟" }, { id: "pomme", label: "Compote de pomme", emoji: "🍎" }] },
-      { id: "drink", label: "Boisson", type: "one", always: true, choices: [{ id: "jus", label: "Jus de pomme", emoji: "🧃" }, { id: "eau", label: "Eau", emoji: "💧" }, { id: "lim", label: "Limonade", emoji: "🍋" }] },
-    ] },
-];
-const P = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
-const TAGS = { best: ["Best-seller", "tag--best"], new: ["Nouveau", "tag--new"], veg: ["Végé", "tag--veg"], spicy: ["Relevé", "tag--spicy"] };
-const ALLERGEN_NOTE = (p) => (p.allergens.length ? `Allergènes : ${p.allergens.join(", ")}` : "Sans allergène majeur");
-
 function defaultSel(p) {
   const sel = {};
   for (const g of p.groups) sel[g.id] = g.type === "one" ? g.choices[0].id : [];
   return sel;
 }
-const groupActive = (g, sel) => !g.when || g.when(sel);
+const groupActive = (g, sel) => !g.menuOnly || inMenu(sel);
 function unitPrice(p, sel) {
-  let price = p.price;
+  let price = Number(p.price) || 0;
   for (const g of p.groups) {
     if (!groupActive(g, sel)) continue;
     const v = sel[g.id];
     const ids = g.type === "one" ? [v] : v || [];
-    for (const id of ids) price += g.choices.find((c) => c.id === id)?.price || 0;
+    for (const id of ids) price += Number(g.choices.find((c) => c.id === id)?.price) || 0;
   }
   return round2(price);
 }
@@ -260,56 +146,41 @@ function describe(p, sel, rm = []) {
     if (g.type === "one") {
       const c = g.choices.find((c) => c.id === v);
       if (c && (g.always || c !== g.choices[0])) parts.push(c.label);
-    } else (v || []).forEach((id) => parts.push("+ " + g.choices.find((c) => c.id === id)?.label));
+    } else (v || []).forEach((id) => { const c = g.choices.find((c) => c.id === id); if (c) parts.push("+ " + c.label); });
   }
   rm.forEach((r) => parts.push("Sans " + r.toLowerCase()));
   return parts.join(" · ");
 }
 
-// ================================================================
-// Offres, fidélité, formules événementielles
-// ================================================================
-const PROMOS = {
-  BIENVENUE: { label: "−10 % sur votre première commande", apply: (sub) => (state.orders.length ? { err: "Code réservé à la première commande." } : { amount: round2(sub * 0.1) }) },
-  IMPREVU5: { label: "−5 € dès 30 € d'achat", apply: (sub) => (sub >= 30 ? { amount: 5 } : { err: `Encore ${euro(30 - sub)} pour profiter de ce code.` }) },
-};
-const REWARDS = [
-  { id: "frites", pts: 150, label: "Frites maison", emoji: "🍟", pid: "frites" },
-  { id: "boisson", pts: 200, label: "Limonade artisanale", emoji: "🍋", pid: "limonade" },
-  { id: "dessert", pts: 250, label: "Cookie géant", emoji: "🍪", pid: "cookie" },
-  { id: "burger", pts: 450, label: "L'Imprévu Classic", emoji: "🍔", pid: "classic" },
-  { id: "menu", pts: 600, label: "Menu Imprévu Classic", emoji: "🎁", pid: "classic", sel: { formule: "menu" } },
-];
-const LEVELS = [
-  { min: 0, name: "Gourmand", emoji: "🥉" },
-  { min: 1000, name: "Habitué", emoji: "🥈" },
-  { min: 3000, name: "Légende du truck", emoji: "🥇" },
-];
-const POINTS_PER_EURO = 10;
-const WELCOME_POINTS = 50;
-
-const EVENT_TYPES = ["Mariage", "Anniversaire", "Entreprise", "Festival", "Association", "Autre"];
-const FORMULAS = [
-  { id: "party", name: "Burger party", pp: 16, desc: "Un burger au choix + frites maison" },
-  { id: "complet", name: "Menu complet", pp: 21, desc: "Burger, frites, boisson artisanale, dessert", best: true },
-  { id: "cocktail", name: "Cocktail street-food", pp: 26, desc: "Mini-burgers, wraps, cornets de frites, douceurs — 8 pièces/pers." },
-];
-const TRAVEL_FEE = 150;
-const MIN_BILLING = 900;
+// ---------- Codes promo ----------
+const findPromo = (code) => (site?.promos || []).find((p) => p.code && p.code.toUpperCase() === String(code || "").toUpperCase());
+function promoLabel(p) {
+  const v = Number(p.value) || 0;
+  let s = p.type === "percent" ? `−${v} %` : `−${euro(v)}`;
+  if (Number(p.min) > 0) s += ` dès ${euro(Number(p.min))} d'achat`;
+  if (p.firstOrder) s += " sur la 1ʳᵉ commande";
+  return s;
+}
+function applyPromo(code, sub) {
+  const p = findPromo(code);
+  if (!p || !p.active) return { err: "Ce code n'est plus valide." };
+  if (p.firstOrder && state.orders.length) return { err: "Code réservé à la première commande." };
+  if (sub < (Number(p.min) || 0)) return { err: `Encore ${euro(Number(p.min) - sub)} pour profiter de ce code.` };
+  const v = Number(p.value) || 0;
+  return { amount: p.type === "percent" ? round2((sub * v) / 100) : v };
+}
 
 // ================================================================
-// État (localStorage)
+// État client (localStorage)
 // ================================================================
 const KEY = "tdc-state-v1";
 const state = {
-  cart: [], orders: [], points: WELCOME_POINTS, lifetime: 0, coupons: [], favs: [],
+  cart: [], orders: [], points: null, lifetime: 0, coupons: [], favs: [],
   profile: { name: "", phone: "" }, bookings: [], promo: null, memberId: null,
 };
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch {}
-state.cart = state.cart.filter((l) => P[l.pid]);
 if (!state.memberId) state.memberId = `IMP-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
-save();
 
 // ================================================================
 // Panier
@@ -321,8 +192,8 @@ const cartSub = () => round2(state.cart.reduce((s, l) => s + lineUnit(l) * l.qty
 function computeTotals() {
   const sub = cartSub();
   let discount = 0, promoErr = null;
-  if (state.promo && PROMOS[state.promo]) {
-    const r = PROMOS[state.promo].apply(sub);
+  if (state.promo) {
+    const r = applyPromo(state.promo, sub);
     if (r.err) promoErr = r.err; else discount = Math.min(r.amount, sub);
   }
   const total = round2(Math.max(0, sub - discount));
@@ -356,14 +227,14 @@ function lineHTML(l, editable = true) {
   const d = describe(p, l.sel, l.rm);
   const price = l.coupon ? `<span class="free">Offert 🎁</span>` : euro(lineUnit(l) * l.qty);
   return `<li class="line">
-    <div class="thumb" style="--bg:${p.bg}">${p.emoji}</div>
+    <div class="thumb" style="--bg:${bgOf(p)}">${visual(p)}</div>
     <div class="line__body">
       <div class="line__top"><b>${esc(p.name)}</b><span>${price}</span></div>
       ${d ? `<p class="line__desc">${esc(d)}</p>` : ""}
       ${editable ? `<div class="line__actions">
         ${l.coupon ? `<button class="link" data-qty="-1" data-uid="${l.uid}">Retirer</button>` : `
         <div class="qty qty--sm"><button data-qty="-1" data-uid="${l.uid}" aria-label="Retirer un">${l.qty === 1 ? "🗑" : "−"}</button><span>${l.qty}</span><button data-qty="1" data-uid="${l.uid}" aria-label="Ajouter un">+</button></div>
-        ${p.groups.length || p.removable ? `<button class="link" data-edit="${l.uid}">Modifier</button>` : ""}`}
+        ${p.groups.length || p.removable.length ? `<button class="link" data-edit="${l.uid}">Modifier</button>` : ""}`}
       </div>` : `<p class="line__desc">× ${l.qty}</p>`}
     </div>
   </li>`;
@@ -384,10 +255,10 @@ function renderCart() {
     : `<li class="empty"><span>🛒</span><p>Votre panier est vide.</p><a href="#/menu" class="btn btn--primary" data-close>Voir la carte</a></li>`;
   // Suggestions façon « Et avec ceci ? »
   const inCart = new Set(state.cart.map((l) => l.pid));
-  const ups = ["frites", "cookie", "limonade", "brownie", "rings"].filter((id) => !inCart.has(id)).slice(0, 3);
+  const ups = (site.upsell || []).filter((id) => P[id] && P[id].available !== false && !inCart.has(id)).slice(0, 3);
   $("#upsell").innerHTML = n && ups.length
     ? `<h3 class="upsell__title">Et avec ceci ?</h3><div class="upsell">${ups.map((id) => `
-        <button class="upsell__item" data-quick="${id}"><span class="thumb" style="--bg:${P[id].bg}">${P[id].emoji}</span><span>${esc(P[id].name)}</span><b>+ ${euro(P[id].price)}</b></button>`).join("")}</div>`
+        <button class="upsell__item" data-quick="${esc(id)}"><span class="thumb" style="--bg:${bgOf(P[id])}">${visual(P[id])}</span><span>${esc(P[id].name)}</span><b>+ ${euro(Number(P[id].price))}</b></button>`).join("")}</div>`
     : "";
 }
 
@@ -406,7 +277,7 @@ function openProduct(pid, editUid = null) {
   sheet.editing = line ? editUid : null;
   const fav = state.favs.includes(p.id);
   $("#productBody").innerHTML = `
-    <div class="ps-hero" style="--bg:${p.bg}"><span>${p.emoji}</span></div>
+    <div class="ps-hero" style="--bg:${bgOf(p)}">${visual(p, "ps-visual")}</div>
     <div class="ps-info">
       <div class="ps-title">
         <h2 id="psName">${esc(p.name)}</h2>
@@ -433,7 +304,7 @@ function renderGroups() {
         const checked = isOne ? sel[g.id] === c.id : sel[g.id].includes(c.id);
         return `<label class="opt__row">
           <input type="${isOne ? "radio" : "checkbox"}" name="g-${g.id}" value="${c.id}" data-group="${g.id}" ${checked ? "checked" : ""} />
-          ${c.emoji ? `<span class="opt__emoji">${c.emoji}</span>` : ""}
+          ${c.emoji ? `<span class="opt__emoji">${esc(c.emoji)}</span>` : ""}
           <span class="opt__label">${esc(c.label)}${c.sub ? `<small>${esc(c.sub)}</small>` : ""}</span>
           <span class="opt__price">${c.price ? "+ " + euro(c.price) : ""}</span>
         </label>`;
@@ -450,7 +321,9 @@ function renderGroups() {
 function updateSheetPrice() {
   $("#psQty").textContent = sheet.qty;
   const total = unitPrice(sheet.p, sheet.sel) * sheet.qty;
-  $("#psAdd").textContent = `${sheet.editing ? "Mettre à jour" : "Ajouter"} · ${euro(total)}`;
+  const off = sheet.p.available === false;
+  $("#psAdd").disabled = off;
+  $("#psAdd").textContent = off ? "Victime de son succès" : `${sheet.editing ? "Mettre à jour" : "Ajouter"} · ${euro(total)}`;
   $("#psMinus").disabled = sheet.qty <= 1;
 }
 
@@ -536,13 +409,16 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet
 // ================================================================
 // Accueil
 // ================================================================
+const bgOf = (p) => (/^#[0-9a-f]{3,8}$/i.test(p?.bg || "") ? p.bg : "#f3e6cf");
 function productCard(p, compact = false) {
-  return `<article class="pcard ${compact ? "pcard--compact" : ""}" data-open="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}, ${euro(p.price)}">
-    <div class="pcard__media" style="--bg:${p.bg}"><span>${p.emoji}</span>${p.tags[0] ? `<i class="tag ${TAGS[p.tags[0]][1]}">${TAGS[p.tags[0]][0]}</i>` : ""}</div>
+  const off = p.available === false;
+  const price = Number(p.price) || 0;
+  return `<article class="pcard ${compact ? "pcard--compact" : ""} ${off ? "pcard--off" : ""}" data-open="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.name)}, ${euro(price)}${off ? ", indisponible" : ""}">
+    <div class="pcard__media" style="--bg:${bgOf(p)}">${visual(p)}${off ? `<i class="tag tag--off">Victime de son succès</i>` : TAGS[p.tags[0]] ? `<i class="tag ${TAGS[p.tags[0]][1]}">${TAGS[p.tags[0]][0]}</i>` : ""}</div>
     <div class="pcard__body">
       <h3>${esc(p.name)}</h3>
       ${compact ? "" : `<p>${esc(p.desc)}</p>`}
-      <div class="pcard__foot"><b>${euro(p.price)}</b><button class="plus" data-quick="${p.id}" aria-label="Ajouter ${esc(p.name)}">+</button></div>
+      <div class="pcard__foot"><b>${euro(price)}</b>${off ? "" : `<button class="plus" data-quick="${esc(p.id)}" aria-label="Ajouter ${esc(p.name)}">+</button>`}</div>
     </div>
   </article>`;
 }
@@ -575,33 +451,73 @@ function renderHome() {
       </div>`;
   }
 
-  const offers = [
-    { cls: "offer--red", kicker: "Code BIENVENUE", title: "−10 % sur votre 1ʳᵉ commande", btn: "Appliquer", act: "promo:BIENVENUE", emoji: "🎉" },
-    { cls: "offer--yellow", kicker: "Burger du mois", title: "Le Montagnard est de retour", btn: "Je le veux", act: "open:montagnard", emoji: "🧀" },
-    { cls: "offer--green", kicker: "Code IMPREVU5", title: "−5 € dès 30 € d'achat", btn: "Appliquer", act: "promo:IMPREVU5", emoji: "💸" },
-    { cls: "offer--dark", kicker: "Fidélité", title: `Vous avez ${state.points} points`, btn: "Mes récompenses", act: "go:fidelite", emoji: "⭐" },
-  ];
-  $("#offers").innerHTML = offers.map((o) => `
-    <article class="offer ${o.cls}">
-      <span class="offer__emoji" aria-hidden="true">${o.emoji}</span>
-      <p class="offer__kicker">${o.kicker}</p>
-      <h3>${o.title}</h3>
-      <button class="btn btn--light btn--sm" data-act="${o.act}">${o.btn}</button>
+  const styles = ["red", "yellow", "green", "dark"];
+  $("#offers").innerHTML = (site.offers || []).map((o) => `
+    <article class="offer offer--${styles.includes(o.style) ? o.style : "red"}">
+      <span class="offer__emoji" aria-hidden="true">${esc(o.emoji || "")}</span>
+      <p class="offer__kicker">${esc(o.kicker || "")}</p>
+      <h3>${esc(o.title || "")}</h3>
+      ${o.button ? `<button class="btn btn--light btn--sm" data-act="${esc(o.action || "go:menu")}">${esc(o.button)}</button>` : ""}
     </article>`).join("");
+  $("#offersSection").hidden = !(site.offers || []).length;
 
-  $("#bestsellers").innerHTML = ["classic", "montagnard", "veggie", "frites", "limonade", "cookie"].map((id) => productCard(P[id], true)).join("");
+  const best = (site.bestsellers || []).filter((id) => P[id]);
+  $("#bestsellers").innerHTML = best.map((id) => productCard(P[id], true)).join("");
+  $("#bestSection").hidden = !best.length;
 
   $("#planningList").innerHTML = Array.from({ length: 7 }, (_, i) => {
     const d = addDays(now, i);
     const day = SCHEDULE[d.getDay()];
+    const sv = day?.open ? (day.services || []).filter(([a, b]) => a && b) : [];
+    const on = sv.length > 0;
     const label = i === 0 ? "Aujourd'hui" : i === 1 ? "Demain" : cap(DAY_NAMES[d.getDay()]);
-    return `<div class="plan ${i === 0 ? "plan--today" : ""} ${day ? "" : "plan--off"}">
+    return `<div class="plan ${i === 0 ? "plan--today" : ""} ${on ? "" : "plan--off"}">
       <div class="plan__day"><b>${label}</b><span>${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 4)}.</span></div>
-      ${day ? `<div class="plan__place"><b>${esc(day.place)}</b><span>${esc(day.address)}</span></div>
-        <div class="plan__hours">${day.services.map(([a, b]) => `<span>${a.replace(":", "h")} – ${b.replace(":", "h")}</span>`).join("")}</div>`
-        : `<div class="plan__place"><b>Jour de repos</b><span>On fait le plein chez les producteurs</span></div>`}
+      ${on ? `<div class="plan__place"><b>${esc(day.place)}</b><span>${esc(day.address)}</span></div>
+        <div class="plan__hours">${sv.map(([a, b]) => `<span>${esc(a.replace(":", "h"))} – ${esc(b.replace(":", "h"))}</span>`).join("")}</div>`
+        : `<div class="plan__place"><b>Jour de repos</b><span>Le truck ne sort pas ce jour-là</span></div>`}
     </div>`;
   }).join("");
+}
+
+// Textes fixes de la page (accueil, pied de page…), tous modifiables en admin
+function renderStatic() {
+  const s = site, b = s.brand, h = s.hero;
+  const setText = (sel, v) => { const el = $(sel); if (el) el.textContent = v ?? ""; };
+  $$(".brand__name").forEach((el) => (el.textContent = b.name));
+  $$(".brand img").forEach((el) => (el.src = safeImg(b.logo) || "icons/icon-192.png"));
+  $$(".brand").forEach((el) => el.setAttribute("aria-label", `${b.name}, accueil`));
+  const logo = $(".hero__logo");
+  logo.src = safeImg(b.logo) || "icons/icon-512.png";
+  logo.alt = `Logo ${b.name}`;
+  setText("#heroKicker", h.kicker);
+  $("#heroTitle").innerHTML = `${esc(h.title)}${h.highlight ? ` <em>${esc(h.highlight)}</em>` : ""}.`;
+  setText("#heroLead", h.lead);
+  $("#heroFacts").innerHTML = (h.facts || []).map((f) => `<li><b>${esc(f.value)}</b><span>${esc(f.label)}</span></li>`).join("");
+  $("#steps").innerHTML = (s.steps || []).map((st, i) => `<li><span>${i + 1}</span><h3>${esc(st.title)}</h3><p>${esc(st.text)}</p></li>`).join("");
+  setText("#bannerKicker", s.banner.kicker);
+  setText("#bannerTitle", s.banner.title);
+  setText("#bannerText", s.banner.text);
+  $("#storyArt").innerHTML = String(s.story.emojis || "").split(/\s+/).filter(Boolean).slice(0, 4).map((e) => `<span>${esc(e)}</span>`).join("");
+  setText("#storyKicker", s.story.kicker);
+  setText("#storyTitle", s.story.title);
+  setText("#storyText", s.story.text);
+  $("#reviews").innerHTML = (s.reviews || []).map((r) => `<blockquote><p>« ${esc(r.text)} »</p><cite>${esc(r.author)}</cite></blockquote>`).join("");
+  $("#reviewsSection").hidden = !(s.reviews || []).length;
+  $("#faqList").innerHTML = (s.faq || []).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
+  $("#faqSection").hidden = !(s.faq || []).length;
+  setText("#footerTagline", b.tagline);
+  const tel = String(b.phone || "").replace(/[^\d+]/g, "");
+  $("#footerContact").innerHTML = [
+    b.phone ? `<li><a href="tel:${esc(tel)}">${esc(b.phone)}</a></li>` : "",
+    b.email ? `<li><a href="mailto:${esc(b.email)}">${esc(b.email)}</a></li>` : "",
+    /^https:\/\//.test(b.instagram || "") ? `<li><a href="${esc(b.instagram)}" target="_blank" rel="noopener">Instagram</a></li>` : "",
+    /^https:\/\//.test(b.facebook || "") ? `<li><a href="${esc(b.facebook)}" target="_blank" rel="noopener">Facebook</a></li>` : "",
+  ].join("");
+  setText("#footerNote", b.footerNote);
+  setText("#footerBrand", b.name);
+  setText("#legalText", b.legal);
+  $('meta[name="description"]').content = `${b.name} : ${b.tagline}`;
 }
 
 function renderStatusPill() {
@@ -618,7 +534,7 @@ function renderStatusPill() {
 let menuQuery = "";
 function renderMenu() {
   const cats = [...(state.favs.length ? [{ id: "favs", label: "Mes favoris", emoji: "♥" }] : []), ...CATEGORIES];
-  $("#cats").innerHTML = cats.map((c, i) => `<button class="cat ${i === 0 ? "is-active" : ""}" data-cat="${c.id}" role="tab">${c.emoji} ${c.label}</button>`).join("");
+  $("#cats").innerHTML = cats.map((c, i) => `<button class="cat ${i === 0 ? "is-active" : ""}" data-cat="${esc(c.id)}" role="tab">${esc(c.emoji || "")} ${esc(c.label)}</button>`).join("");
   const q = menuQuery.trim().toLowerCase();
   if (q) {
     const found = PRODUCTS.filter((p) => (p.name + " " + p.desc).toLowerCase().includes(q));
@@ -670,7 +586,7 @@ function availableSlots(now = new Date()) {
     const d = addDays(now, i);
     const slots = [];
     for (const s of servicesOn(d)) {
-      for (let t = s.start.getTime() + 15 * MIN; t <= s.end.getTime() - ORDER_CUTOFF; t += 15 * MIN) {
+      for (let t = s.start.getTime() + SLOT_STEP; t <= s.end.getTime() - ORDER_CUTOFF; t += SLOT_STEP) {
         if (t < now.getTime() + PREP_TIME) continue;
         slots.push({ t, full: hash(String(t)) % 7 === 0, place: s.place });
       }
@@ -717,7 +633,7 @@ function renderSlots() {
 
 function renderTotals() {
   const t = computeTotals();
-  $("#promoMsg").textContent = state.promo ? (t.promoErr || `✓ ${PROMOS[state.promo].label}`) : "";
+  $("#promoMsg").textContent = state.promo ? (t.promoErr || `✓ ${promoLabel(findPromo(state.promo))}`) : "";
   $("#promoMsg").className = "form-msg " + (t.promoErr ? "form-msg--err" : "form-msg--ok");
   $("#totals").innerHTML = `
     <div class="row"><span>Sous-total</span><span>${euro(t.sub)}</span></div>
@@ -740,7 +656,7 @@ $("#checkoutForm").addEventListener("click", (e) => {
 $("#promoBtn").addEventListener("click", () => {
   const code = $("#promoInput").value.trim().toUpperCase();
   if (!code) { state.promo = null; save(); return renderTotals(); }
-  if (!PROMOS[code]) { $("#promoMsg").textContent = "Ce code n'existe pas."; $("#promoMsg").className = "form-msg form-msg--err"; return; }
+  if (!findPromo(code) || !findPromo(code).active) { $("#promoMsg").textContent = "Ce code n'existe pas."; $("#promoMsg").className = "form-msg form-msg--err"; return; }
   state.promo = code; save(); renderTotals(); renderCart();
 });
 
@@ -916,7 +832,7 @@ $("#ordersList").addEventListener("click", (e) => {
 // ================================================================
 // Fidélité
 // ================================================================
-function levelFor(pts) { return [...LEVELS].reverse().find((l) => pts >= l.min); }
+function levelFor(pts) { return [...LEVELS].reverse().find((l) => pts >= l.min) || LEVELS[0] || { name: "Membre", emoji: "⭐" }; }
 function fakeQR(seed) {
   // Motif décoratif façon QR code, unique par membre
   const n = 21; let cells = "";
@@ -938,20 +854,20 @@ function renderLoyalty() {
   $("#loyaltyCard").innerHTML = `
     <div class="loyalty__top">
       <div>
-        <p class="kicker kicker--light">${lvl.emoji} Membre ${lvl.name}</p>
+        <p class="kicker kicker--light">${esc(lvl.emoji || "")} Membre ${esc(lvl.name)}</p>
         <p class="loyalty__pts"><b>${state.points}</b> points</p>
-        ${nextReward ? `<p class="loyalty__next">Plus que ${nextReward.pts - state.points} pts pour : ${nextReward.emoji} ${nextReward.label}</p>` : `<p class="loyalty__next">Toutes les récompenses sont à votre portée !</p>`}
+        ${nextReward ? `<p class="loyalty__next">Plus que ${nextReward.pts - state.points} pts pour : ${esc(nextReward.emoji || "")} ${esc(nextReward.label)}</p>` : `<p class="loyalty__next">Toutes les récompenses sont à votre portée !</p>`}
         <div class="bar"><span style="width:${Math.min(100, (state.points / (nextReward?.pts || state.points || 1)) * 100)}%"></span></div>
       </div>
       <div class="loyalty__qr">${fakeQR(state.memberId)}<small>${state.memberId}</small></div>
     </div>
-    <p class="loyalty__foot">Montrez ce code au truck si vous payez sur place · 1 € = ${POINTS_PER_EURO} points${nextLvl ? ` · Niveau ${nextLvl.name} à ${nextLvl.min} pts cumulés (${state.lifetime})` : ""}</p>`;
+    <p class="loyalty__foot">Montrez ce code au truck si vous payez sur place · 1 € = ${POINTS_PER_EURO} points${nextLvl ? ` · Niveau ${esc(nextLvl.name)} à ${nextLvl.min} pts cumulés (${state.lifetime})` : ""}</p>`;
 
   $("#rewards").innerHTML = REWARDS.map((r) => `
     <article class="reward card ${state.points >= r.pts ? "" : "is-locked"}">
-      <span class="thumb" style="--bg:${P[r.pid].bg}">${r.emoji}</span>
-      <div><b>${r.label}</b><p class="muted">${r.pts} points</p></div>
-      <button class="btn btn--sm ${state.points >= r.pts ? "btn--primary" : "btn--ghost"}" data-redeem="${r.id}" ${state.points >= r.pts ? "" : "disabled"}>Échanger</button>
+      <span class="thumb" style="--bg:${bgOf(P[r.pid])}">${esc(r.emoji || "🎁")}</span>
+      <div><b>${esc(r.label)}</b><p class="muted">${r.pts} points</p></div>
+      <button class="btn btn--sm ${state.points >= r.pts ? "btn--primary" : "btn--ghost"}" data-redeem="${esc(r.id)}" ${state.points >= r.pts ? "" : "disabled"}>Échanger</button>
     </article>`).join("");
 
   const inCart = new Set(state.cart.map((l) => l.coupon).filter(Boolean));
@@ -959,7 +875,8 @@ function renderLoyalty() {
   $("#coupons").innerHTML = coupons.length
     ? coupons.map((c) => {
         const r = REWARDS.find((x) => x.id === c.rid);
-        return `<article class="coupon"><span class="coupon__emoji">${r.emoji}</span><div><b>${r.label} offert</b><p class="muted">Valable sur votre prochaine commande</p></div>
+        if (!r) return "";
+        return `<article class="coupon"><span class="coupon__emoji">${esc(r.emoji || "🎁")}</span><div><b>${esc(r.label)} offert</b><p class="muted">Valable sur votre prochaine commande</p></div>
           ${inCart.has(c.id) ? `<span class="tag tag--veg">Dans le panier</span>` : `<button class="btn btn--primary btn--sm" data-usecoupon="${c.id}">Utiliser</button>`}</article>`;
       }).join("")
     : `<p class="muted">Pas encore de coupon. Échangez vos points ci-dessus !</p>`;
@@ -990,8 +907,9 @@ $("#coupons").addEventListener("click", (e) => {
   if (!b) return;
   const c = state.coupons.find((x) => x.id === b.dataset.usecoupon);
   const r = REWARDS.find((x) => x.id === c.rid);
+  if (!r) return toast("Cette récompense n'existe plus.");
   const p = P[r.pid];
-  const sel = { ...defaultSel(p), ...(r.sel || {}) };
+  const sel = { ...defaultSel(p), ...(r.menu && p.groups.some((g) => g.id === "formule") ? { formule: "menu" } : {}) };
   const clean = {};
   for (const g of p.groups) if (groupActive(g, sel)) clean[g.id] = sel[g.id];
   addLine(r.pid, clean, [], 1, c.id);
@@ -1047,20 +965,28 @@ function renderCalendar() {
 }
 function renderBooking() {
   renderCalendar();
-  $("#eventTypes").innerHTML = EVENT_TYPES.map((t) => `<button type="button" class="chip ${booking.type === t ? "is-active" : ""}" data-type="${t}">${t}</button>`).join("");
+  if (!FORMULAS.some((f) => f.id === booking.formula)) booking.formula = FORMULAS[0]?.id;
+  const ev = site.events;
+  const g = $("#bookingForm").guests;
+  g.min = ev.minGuests; g.max = ev.maxGuests;
+  $("#guestsHint").textContent = `de ${ev.minGuests} à ${ev.maxGuests}`;
+  $("#eventTypes").innerHTML = EVENT_TYPES.map((t) => `<button type="button" class="chip ${booking.type === t ? "is-active" : ""}" data-type="${esc(t)}">${esc(t)}</button>`).join("");
   $("#formulas").innerHTML = FORMULAS.map((f) => `
     <label class="formula ${booking.formula === f.id ? "is-active" : ""}">
-      <input type="radio" name="formula" value="${f.id}" ${booking.formula === f.id ? "checked" : ""} />
+      <input type="radio" name="formula" value="${esc(f.id)}" ${booking.formula === f.id ? "checked" : ""} />
       ${f.best ? `<i class="tag tag--best">Le plus choisi</i>` : ""}
-      <b>${f.name}</b><span class="muted">${f.desc}</span><strong>${euro(f.pp)} <small>/ pers.</small></strong>
+      <b>${esc(f.name)}</b><span class="muted">${esc(f.desc)}</span><strong>${euro(Number(f.pp) || 0)} <small>/ pers.</small></strong>
     </label>`).join("");
   renderQuote();
   renderMyBookings();
 }
 function renderQuote() {
   const f = $("#bookingForm");
-  const guests = Math.min(300, Math.max(30, Number(f.guests.value) || 30));
-  const formula = FORMULAS.find((x) => x.id === booking.formula);
+  const { minGuests, maxGuests } = site.events;
+  const guests = Math.min(maxGuests, Math.max(minGuests, Number(f.guests.value) || minGuests));
+  const found = FORMULAS.find((x) => x.id === booking.formula);
+  if (!found) { $("#quote").innerHTML = ""; return; }
+  const formula = { ...found, name: esc(found.name), pp: Number(found.pp) || 0 };
   const food = Math.max(MIN_BILLING, guests * formula.pp);
   $("#quote").innerHTML = `
     <div class="row"><span>${formula.name} · ${guests} convives</span><span>${euro(guests * formula.pp)}</span></div>
@@ -1098,13 +1024,14 @@ $("#bookingForm").addEventListener("submit", (e) => {
   if (!booking.date) return fail("Choisissez une date dans le calendrier.", $("#calendar"));
   if (!booking.type) return fail("Quel type d'événement organisez-vous ?", $("#eventTypes"));
   const guests = Number(f.guests.value);
-  if (!(guests >= 30 && guests <= 300)) return fail("Le truck accueille de 30 à 300 convives.", f.guests);
+  if (!(guests >= site.events.minGuests && guests <= site.events.maxGuests)) return fail(`Le truck accueille de ${site.events.minGuests} à ${site.events.maxGuests} convives.`, f.guests);
   if (!f.place.value.trim()) return fail("Indiquez le lieu de l'événement.", f.place);
   if (!f.name.value.trim()) return fail("Indiquez votre nom.", f.name);
   if (f.phone.value.replace(/\D/g, "").length < 10) return fail("Indiquez un numéro de téléphone valide.", f.phone);
   if (!/^\S+@\S+\.\S+$/.test(f.email.value)) return fail("Indiquez une adresse e-mail valide.", f.email);
   err.textContent = "";
   const formula = FORMULAS.find((x) => x.id === booking.formula);
+  if (!formula) return fail("Choisissez une formule.", $("#formulas"));
   state.bookings.unshift({
     ref: "R-" + (1000 + (hash(uid()) % 9000)), date: booking.date, type: booking.type, guests,
     service: f.service.value, place: f.place.value.trim(), formula: formula.id, formulaName: formula.name,
@@ -1121,7 +1048,7 @@ $("#bookingForm").addEventListener("submit", (e) => {
 // ================================================================
 // Routeur
 // ================================================================
-const ROUTES = { "": "accueil", menu: "menu", commande: "commande", commandes: "commandes", fidelite: "fidelite", reserver: "reserver" };
+const ROUTES = { "": "accueil", menu: "menu", commande: "commande", commandes: "commandes", fidelite: "fidelite", reserver: "reserver", admin: "admin", mentions: "mentions" };
 let currentRoute = "accueil";
 function route() {
   const key = location.hash.replace(/^#\/?/, "").split(/[/?]/)[0];
@@ -1134,10 +1061,11 @@ function route() {
   renderCart();
   if (changed) window.scrollTo({ top: 0 });
   if (name !== "commandes") justPlaced = null;
-  document.title = { accueil: "L'Imprévu", menu: "La carte · L'Imprévu", commande: "Commande · L'Imprévu", commandes: "Mes commandes · L'Imprévu", fidelite: "Fidélité · L'Imprévu", reserver: "Privatiser · L'Imprévu" }[name];
+  const n = site.brand.name;
+  document.title = { accueil: n, menu: `La carte · ${n}`, commande: `Commande · ${n}`, commandes: `Mes commandes · ${n}`, fidelite: `Fidélité · ${n}`, reserver: `Privatiser · ${n}`, admin: `Administration · ${n}`, mentions: `Mentions légales · ${n}` }[name];
 }
 function renderView() {
-  ({ accueil: renderHome, menu: renderMenu, commande: renderCheckout, commandes: renderOrders, fidelite: renderLoyalty, reserver: renderBooking })[currentRoute]();
+  ({ accueil: renderHome, menu: renderMenu, commande: renderCheckout, commandes: renderOrders, fidelite: renderLoyalty, reserver: renderBooking, admin: () => window.Admin?.render(), mentions: () => {} })[currentRoute]();
 }
 function renderAll() {
   renderCart();
@@ -1155,12 +1083,14 @@ document.addEventListener("click", (e) => {
   if (quick) {
     e.stopPropagation();
     const p = P[quick.dataset.quick];
-    if (p.groups.length || p.removable) return openProduct(p.id);
+    if (!p) return;
+    if (p.available === false) return toast(`${p.name} : victime de son succès, revenez plus tard !`);
+    if (p.groups.length || p.removable.length) return openProduct(p.id);
     addLine(p.id, {}, [], 1);
     return toast(`${p.name} ajouté au panier`);
   }
   const open = e.target.closest("[data-open]");
-  if (open) return openProduct(open.dataset.open);
+  if (open && P[open.dataset.open]) return openProduct(open.dataset.open);
   const edit = e.target.closest("[data-edit]");
   if (edit) { const l = state.cart.find((x) => x.uid === edit.dataset.edit); return openProduct(l.pid, l.uid); }
   const q = e.target.closest("[data-qty]");
@@ -1168,9 +1098,13 @@ document.addEventListener("click", (e) => {
   const act = e.target.closest("[data-act]");
   if (act) {
     const [kind, val] = act.dataset.act.split(":");
-    if (kind === "promo") { state.promo = val; save(); toast(`Code ${val} appliqué à votre prochaine commande ✓`); renderCart(); }
-    if (kind === "open") openProduct(val);
-    if (kind === "go") location.hash = "#/" + val;
+    if (kind === "promo") {
+      const pr = findPromo(val);
+      if (!pr || !pr.active) return toast("Cette offre n'est plus disponible.");
+      state.promo = pr.code; save(); toast(`Code ${pr.code} appliqué à votre prochaine commande ✓`); renderCart();
+    }
+    if (kind === "open" && P[val]) openProduct(val);
+    if (kind === "go" && ["menu", "fidelite", "reserver", "commandes"].includes(val)) location.hash = "#/" + val;
     return;
   }
   const scroll = e.target.closest("[data-scroll]");
@@ -1183,7 +1117,7 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("[data-close]")) closeSheets();
 });
 document.addEventListener("keydown", (e) => {
-  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("[data-open]")) { e.preventDefault(); openProduct(e.target.dataset.open); }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("[data-open]") && P[e.target.dataset.open]) { e.preventDefault(); openProduct(e.target.dataset.open); }
 });
 $("#cartBtn").addEventListener("click", () => openSheet("#cartSheet"));
 $("#cartbar").addEventListener("click", () => openSheet("#cartSheet"));
@@ -1193,12 +1127,43 @@ $("#goCheckout").addEventListener("click", () => { closeSheets(true); location.h
 // Démarrage
 // ================================================================
 $("#year").textContent = new Date().getFullYear();
-for (const o of state.orders) lastStatus[o.id] = orderStatus(o);
-route();
-renderStatusPill();
-tick();
-setInterval(tick, 1000);
-setInterval(() => { renderStatusPill(); if (currentRoute === "accueil") renderHome(); }, 60e3);
+
+// Le contenu publié est relu à chaque visite (avec un paramètre anti-cache)
+async function fetchPublished() {
+  const r = await fetch(`data/site.json?v=${Date.now()}`, { cache: "no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+// Appelé après chaque modification : recalcule et réaffiche tout
+function refreshSite() {
+  applySite();
+  renderStatic();
+  renderStatusPill();
+  renderCart();
+  if (currentRoute !== "admin") renderView();
+}
+
+async function boot() {
+  try {
+    published = await fetchPublished();
+  } catch (err) {
+    document.body.classList.add("is-error");
+    $("#app").innerHTML = `<div class="wrap narrow"><div class="card empty"><span>🚚</span><p>Impossible de charger le site pour le moment. Vérifiez votre connexion puis rechargez la page.</p></div></div>`;
+    return;
+  }
+  site = (window.Admin && Admin.initialSite(published)) || structuredClone(published);
+  applySite();
+  renderStatic();
+  for (const o of state.orders) lastStatus[o.id] = orderStatus(o);
+  route();
+  renderStatusPill();
+  tick();
+  setInterval(tick, 1000);
+  setInterval(() => { renderStatusPill(); if (currentRoute === "accueil") renderHome(); }, 60e3);
+  window.Admin?.boot();
+  document.body.classList.add("is-ready");
+}
+boot();
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   navigator.serviceWorker.register("sw.js").catch(() => {});

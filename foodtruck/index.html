@@ -47,21 +47,17 @@
     <section class="view" data-view="accueil">
       <div class="hero">
         <div class="hero__text">
-          <p class="kicker">Food truck · burgers &amp; brochettes</p>
-          <h1>Des burgers qui ont le goût <em>d'ici</em>.</h1>
-          <p class="lead">Bœuf des fermes voisines, pain du boulanger du village, frites fraîches coupées chaque matin. Commandez dans l'app, on vous appelle quand c'est prêt.</p>
+          <p class="kicker" id="heroKicker"></p>
+          <h1 id="heroTitle"></h1>
+          <p class="lead" id="heroLead"></p>
           <div class="cta-row">
             <a href="#/menu" class="btn btn--primary btn--lg">Commander maintenant</a>
             <a href="#/reserver" class="btn btn--ghost btn--lg">Privatiser le truck</a>
           </div>
-          <ul class="hero__facts">
-            <li><b>4,8 ★</b><span>1 200 avis</span></li>
-            <li><b>8 min</b><span>temps moyen</span></li>
-            <li><b>100 %</b><span>local</span></li>
-          </ul>
+          <ul class="hero__facts" id="heroFacts"></ul>
         </div>
         <div class="hero__art">
-          <img class="hero__logo" src="assets/logo.jpg" width="900" height="900" alt="Logo L'Imprévu : un food truck orange et crème, une brochette et le nom écrit au pinceau" />
+          <img class="hero__logo" src="assets/logo.jpg" width="900" height="900" alt="" />
         </div>
       </div>
 
@@ -71,7 +67,7 @@
       </div>
 
       <!-- Offres -->
-      <div class="wrap section">
+      <div class="wrap section" id="offersSection">
         <div class="section__head">
           <h2>Offres du moment</h2>
           <a href="#/fidelite" class="link">Toutes les récompenses ›</a>
@@ -80,7 +76,7 @@
       </div>
 
       <!-- Best-sellers -->
-      <div class="wrap section">
+      <div class="wrap section" id="bestSection">
         <div class="section__head">
           <h2>Les incontournables</h2>
           <a href="#/menu" class="link">Voir toute la carte ›</a>
@@ -91,11 +87,7 @@
       <!-- Comment ça marche -->
       <div class="wrap section">
         <h2 class="center">Zéro file d'attente, en 3 étapes</h2>
-        <ol class="steps">
-          <li><span>1</span><h3>Composez</h3><p>Choisissez, personnalisez, passez en menu. Sans oignons ? Double cheddar ? C'est vous le chef.</p></li>
-          <li><span>2</span><h3>Choisissez l'heure</h3><p>Dès que possible ou sur un créneau précis. Payez en ligne ou au truck.</p></li>
-          <li><span>3</span><h3>Récupérez</h3><p>Suivez la préparation en direct et passez devant tout le monde avec votre numéro.</p></li>
-        </ol>
+        <ol class="steps" id="steps"></ol>
       </div>
 
       <!-- Planning -->
@@ -110,9 +102,9 @@
       <div class="wrap section">
         <div class="banner">
           <div>
-            <p class="kicker kicker--light">Mariages · anniversaires · séminaires</p>
-            <h2>Le truck s'invite à votre événement.</h2>
-            <p>De 30 à 300 convives, formules sur mesure, devis en 24 h.</p>
+            <p class="kicker kicker--light" id="bannerKicker"></p>
+            <h2 id="bannerTitle"></h2>
+            <p id="bannerText"></p>
           </div>
           <a href="#/reserver" class="btn btn--light btn--lg">Vérifier mes dates</a>
         </div>
@@ -120,32 +112,38 @@
 
       <!-- Histoire -->
       <div class="wrap section story">
-        <div class="story__art" aria-hidden="true"><span>🐄</span><span>🍢</span><span>🥔</span><span>🧀</span></div>
+        <div class="story__art" id="storyArt" aria-hidden="true"></div>
         <div>
-          <p class="kicker">Pourquoi « L'Imprévu » ?</p>
-          <h2>Parce que les meilleurs repas sont ceux qu'on n'avait pas prévus.</h2>
-          <p>Deux cuisiniers, un vieux camion et tous les producteurs du coin. On a retapé le truck en 2019 avec une idée fixe : servir vite, sans jamais sacrifier le produit. Chaque ingrédient vient de moins de 50 km — la viande de la ferme des Tilleuls, le fromage de la fromagerie du Val, les pommes de terre de chez Martin.</p>
+          <p class="kicker" id="storyKicker"></p>
+          <h2 id="storyTitle"></h2>
+          <p id="storyText"></p>
         </div>
       </div>
 
       <!-- Avis -->
-      <div class="wrap section">
+      <div class="wrap section" id="reviewsSection">
         <h2 class="center">Ils en parlent mieux que nous</h2>
-        <div class="reviews">
-          <blockquote><p>« L'Imprévu Classic est devenu mon rituel du mardi. Commandé depuis le bureau, récupéré en 30 secondes. »</p><cite>Camille · ★★★★★</cite></blockquote>
-          <blockquote><p>« On l'a privatisé pour notre mariage : 140 invités ravis et une équipe au top du début à la fin. »</p><cite>Julien &amp; Sarah · ★★★★★</cite></blockquote>
-          <blockquote><p>« Enfin un veggie burger qui a du goût. Et les frites… mon Dieu, les frites. »</p><cite>Inès · ★★★★★</cite></blockquote>
-        </div>
+        <div class="reviews" id="reviews"></div>
       </div>
 
       <!-- FAQ -->
-      <div class="wrap section faq">
+      <div class="wrap section faq" id="faqSection">
         <h2 class="center">Questions fréquentes</h2>
-        <details><summary>Jusqu'à quand puis-je commander ?</summary><p>Les commandes en ligne ferment 15 minutes avant la fin du service. Vous pouvez aussi programmer une commande pour un service à venir dans la semaine.</p></details>
-        <details><summary>Comment fonctionne la carte fidélité ?</summary><p>Chaque euro dépensé vous rapporte 10 points. Échangez-les contre des frites, une boisson, un burger ou un menu complet, directement dans l'onglet Fidélité.</p></details>
-        <details><summary>Y a-t-il des options végétariennes et sans gluten ?</summary><p>Oui : le Veggie du Chef, le wrap falafel et toutes nos frites sont végétariens. Tous nos burgers existent en pain sans gluten (+1 €). Les allergènes sont indiqués sur chaque produit.</p></details>
-        <details><summary>Quel délai pour privatiser le truck ?</summary><p>Idéalement 4 semaines avant l'événement, mais faites une demande même à la dernière minute : on fait toujours notre possible.</p></details>
+        <div id="faqList"></div>
       </div>
+    </section>
+
+    <!-- ================= MENTIONS LÉGALES ================= -->
+    <section class="view" data-view="mentions" hidden>
+      <div class="wrap narrow">
+        <h1>Mentions légales</h1>
+        <div class="card"><p id="legalText" class="pre"></p></div>
+      </div>
+    </section>
+
+    <!-- ================= ADMINISTRATION ================= -->
+    <section class="view" data-view="admin" hidden>
+      <div class="wrap admin" id="adminRoot"></div>
     </section>
 
     <!-- ================= CARTE ================= -->
@@ -267,7 +265,7 @@
             <legend>2. L'événement</legend>
             <div class="chips" id="eventTypes"></div>
             <div class="grid2">
-              <label class="field"><span>Nombre de convives</span><input type="number" name="guests" min="30" max="300" value="60" required /></label>
+              <label class="field"><span>Nombre de convives <i id="guestsHint"></i></span><input type="number" name="guests" min="30" max="300" value="60" required /></label>
               <label class="field"><span>Service</span>
                 <select name="service"><option value="midi">Midi (11 h – 15 h)</option><option value="soir">Soir (18 h – 23 h)</option><option value="journee">Journée complète</option></select>
               </label>
@@ -301,13 +299,16 @@
     <div class="wrap footer__grid">
       <div>
         <a href="#/" class="brand brand--footer"><img src="icons/icon-192.png" alt="" width="42" height="42" /><span class="brand__name">L'Imprévu</span></a>
-        <p class="muted">Burgers de terroir, brochettes et street-food locale. On ne sait jamais où on s'arrêtera… sauf vous, grâce à l'appli.</p>
+        <p class="muted" id="footerTagline"></p>
       </div>
       <div><h3>Commander</h3><ul><li><a href="#/menu">La carte</a></li><li><a href="#/commandes">Suivre ma commande</a></li><li><a href="#/fidelite">Fidélité</a></li></ul></div>
-      <div><h3>Le truck</h3><ul><li><a href="#/" data-scroll="planning">Planning</a></li><li><a href="#/reserver">Privatisation</a></li><li><a href="tel:+33600000000">06 00 00 00 00</a></li></ul></div>
-      <div><h3>Infos</h3><ul><li><a href="#/">Mentions légales</a></li><li><a href="#/">CGV</a></li><li><a href="#/">Allergènes</a></li></ul></div>
+      <div><h3>Le truck</h3><ul><li><a href="#/" data-scroll="planning">Planning</a></li><li><a href="#/reserver">Privatisation</a></li></ul></div>
+      <div><h3>Contact</h3><ul id="footerContact"></ul></div>
     </div>
-    <p class="wrap fine">© <span id="year"></span> L'Imprévu · Nom, adresses, produits et prix présentés à titre d'exemple.</p>
+    <div class="wrap footer__bottom">
+      <p class="fine">© <span id="year"></span> <span id="footerBrand"></span> · <span id="footerNote"></span></p>
+      <p class="fine footer__links"><a href="#/mentions">Mentions légales</a><a href="#/admin" class="admin-link">Espace admin</a></p>
+    </div>
   </footer>
 
   <!-- Barre panier flottante -->
@@ -349,6 +350,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="admin.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

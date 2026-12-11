@@ -1,0 +1,1317 @@
+{
+ "version": 1,
+ "brand": {
+  "name": "L'Imprévu",
+  "logo": "assets/logo.jpg",
+  "tagline": "Burgers de terroir, brochettes et street-food locale. On ne sait jamais où on s'arrêtera… sauf vous, grâce à l'appli.",
+  "phone": "06 00 00 00 00",
+  "email": "contact@limprevu.fr",
+  "instagram": "",
+  "facebook": "",
+  "footerNote": "Nom, adresses, produits et prix présentés à titre d'exemple.",
+  "legal": "L'Imprévu — food truck. Éditeur du site : à compléter (raison sociale, SIRET, adresse). Hébergement : GitHub Pages."
+ },
+ "theme": {
+  "red": "#d64a26",
+  "yellow": "#eeb33a",
+  "green": "#2f6b3f",
+  "bg": "#fbf3e2",
+  "ink": "#2e1d14"
+ },
+ "hero": {
+  "kicker": "Food truck · burgers & brochettes",
+  "title": "Des burgers qui ont le goût",
+  "highlight": "d'ici",
+  "lead": "Bœuf des fermes voisines, pain du boulanger du village, frites fraîches coupées chaque matin. Commandez dans l'app, on vous appelle quand c'est prêt.",
+  "facts": [
+   {
+    "value": "4,8 ★",
+    "label": "1 200 avis"
+   },
+   {
+    "value": "8 min",
+    "label": "temps moyen"
+   },
+   {
+    "value": "100 %",
+    "label": "local"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "title": "Composez",
+   "text": "Choisissez, personnalisez, passez en menu. Sans oignons ? Double cheddar ? C'est vous le chef."
+  },
+  {
+   "title": "Choisissez l'heure",
+   "text": "Dès que possible ou sur un créneau précis. Payez en ligne ou au truck."
+  },
+  {
+   "title": "Récupérez",
+   "text": "Suivez la préparation en direct et passez devant tout le monde avec votre numéro."
+  }
+ ],
+ "banner": {
+  "kicker": "Mariages · anniversaires · séminaires",
+  "title": "Le truck s'invite à votre événement.",
+  "text": "De 30 à 300 convives, formules sur mesure, devis en 24 h."
+ },
+ "story": {
+  "kicker": "Pourquoi « L'Imprévu » ?",
+  "title": "Parce que les meilleurs repas sont ceux qu'on n'avait pas prévus.",
+  "emojis": "🐄 🍢 🥔 🧀",
+  "text": "Deux cuisiniers, un vieux camion et tous les producteurs du coin. On a retapé le truck en 2019 avec une idée fixe : servir vite, sans jamais sacrifier le produit. Chaque ingrédient vient de moins de 50 km — la viande de la ferme des Tilleuls, le fromage de la fromagerie du Val, les pommes de terre de chez Martin."
+ },
+ "reviews": [
+  {
+   "text": "L'Imprévu Classic est devenu mon rituel du mardi. Commandé depuis le bureau, récupéré en 30 secondes.",
+   "author": "Camille · ★★★★★"
+  },
+  {
+   "text": "On l'a privatisé pour notre mariage : 140 invités ravis et une équipe au top du début à la fin.",
+   "author": "Julien & Sarah · ★★★★★"
+  },
+  {
+   "text": "Enfin un veggie burger qui a du goût. Et les frites… mon Dieu, les frites.",
+   "author": "Inès · ★★★★★"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Jusqu'à quand puis-je commander ?",
+   "a": "Les commandes en ligne ferment 15 minutes avant la fin du service. Vous pouvez aussi programmer une commande pour un service à venir dans la semaine."
+  },
+  {
+   "q": "Comment fonctionne la carte fidélité ?",
+   "a": "Chaque euro dépensé vous rapporte 10 points. Échangez-les contre des frites, une boisson, un burger ou un menu complet, directement dans l'onglet Fidélité."
+  },
+  {
+   "q": "Y a-t-il des options végétariennes et sans gluten ?",
+   "a": "Oui : le Veggie du Chef, le wrap falafel, les brochettes halloumi et toutes nos frites sont végétariens. Tous nos burgers existent en pain sans gluten (+1 €). Les allergènes sont indiqués sur chaque produit."
+  },
+  {
+   "q": "Quel délai pour privatiser le truck ?",
+   "a": "Idéalement 4 semaines avant l'événement, mais faites une demande même à la dernière minute : on fait toujours notre possible."
+  }
+ ],
+ "schedule": [
+  {
+   "open": true,
+   "place": "Base de loisirs du Lac",
+   "address": "Chemin du Lac, Saint-Martin",
+   "services": [
+    [
+     "11:30",
+     "16:00"
+    ]
+   ]
+  },
+  {
+   "open": false,
+   "place": "",
+   "address": "",
+   "services": []
+  },
+  {
+   "open": true,
+   "place": "Parc d'activités du Moulin",
+   "address": "Rue de l'Industrie, Val-Fleuri",
+   "services": [
+    [
+     "11:30",
+     "14:00"
+    ]
+   ]
+  },
+  {
+   "open": true,
+   "place": "Place de la Mairie",
+   "address": "Centre-ville, Saint-Martin",
+   "services": [
+    [
+     "11:30",
+     "14:00"
+    ],
+    [
+     "18:30",
+     "21:30"
+    ]
+   ]
+  },
+  {
+   "open": true,
+   "place": "Esplanade de la Gare",
+   "address": "Avenue de la Gare, Val-Fleuri",
+   "services": [
+    [
+     "11:30",
+     "14:00"
+    ]
+   ]
+  },
+  {
+   "open": true,
+   "place": "Brasserie du Val",
+   "address": "2 route du Val, Les Vignes",
+   "services": [
+    [
+     "11:30",
+     "14:00"
+    ],
+    [
+     "18:30",
+     "22:30"
+    ]
+   ]
+  },
+  {
+   "open": true,
+   "place": "Marché des Producteurs",
+   "address": "Halle aux grains, Saint-Martin",
+   "services": [
+    [
+     "10:00",
+     "14:30"
+    ],
+    [
+     "18:30",
+     "22:30"
+    ]
+   ]
+  }
+ ],
+ "ordering": {
+  "cutoffMin": 15,
+  "prepMin": 20,
+  "slotMin": 15
+ },
+ "categories": [
+  {
+   "id": "burgers",
+   "label": "Burgers",
+   "emoji": "🍔"
+  },
+  {
+   "id": "wraps",
+   "label": "Brochettes & wraps",
+   "emoji": "🍢"
+  },
+  {
+   "id": "sides",
+   "label": "À côté",
+   "emoji": "🍟"
+  },
+  {
+   "id": "drinks",
+   "label": "Boissons",
+   "emoji": "🥤"
+  },
+  {
+   "id": "desserts",
+   "label": "Desserts",
+   "emoji": "🍪"
+  },
+  {
+   "id": "kids",
+   "label": "Enfants",
+   "emoji": "🧒"
+  }
+ ],
+ "optionGroups": {
+  "formule": {
+   "id": "formule",
+   "label": "Formule",
+   "type": "one",
+   "choices": [
+    {
+     "id": "seul",
+     "label": "Seul"
+    },
+    {
+     "id": "menu",
+     "label": "En menu",
+     "sub": "Accompagnement + boisson",
+     "price": 3.9
+    },
+    {
+     "id": "maxi",
+     "label": "Maxi menu",
+     "sub": "Grand accompagnement + grande boisson",
+     "price": 5.4
+    }
+   ]
+  },
+  "side": {
+   "id": "side",
+   "label": "Accompagnement",
+   "type": "one",
+   "always": true,
+   "menuOnly": true,
+   "choices": [
+    {
+     "id": "frites",
+     "label": "Frites maison",
+     "emoji": "🍟"
+    },
+    {
+     "id": "patates",
+     "label": "Frites de patate douce",
+     "price": 0.7,
+     "emoji": "🍠"
+    },
+    {
+     "id": "rings",
+     "label": "Onion rings",
+     "price": 1,
+     "emoji": "🧅"
+    },
+    {
+     "id": "salade",
+     "label": "Petite salade",
+     "emoji": "🥗"
+    }
+   ]
+  },
+  "drink": {
+   "id": "drink",
+   "label": "Boisson",
+   "type": "one",
+   "always": true,
+   "menuOnly": true,
+   "choices": [
+    {
+     "id": "lim",
+     "label": "Limonade artisanale citron",
+     "emoji": "🍋"
+    },
+    {
+     "id": "limf",
+     "label": "Limonade framboise",
+     "emoji": "🍓"
+    },
+    {
+     "id": "pomme",
+     "label": "Jus de pomme du verger",
+     "emoji": "🍎"
+    },
+    {
+     "id": "cola",
+     "label": "Cola",
+     "emoji": "🥤"
+    },
+    {
+     "id": "colaz",
+     "label": "Cola zéro",
+     "emoji": "🥤"
+    },
+    {
+     "id": "eau",
+     "label": "Eau minérale",
+     "emoji": "💧"
+    }
+   ]
+  },
+  "pain": {
+   "id": "pain",
+   "label": "Pain",
+   "type": "one",
+   "choices": [
+    {
+     "id": "brioche",
+     "label": "Brioche du boulanger"
+    },
+    {
+     "id": "sg",
+     "label": "Pain sans gluten",
+     "price": 1
+    }
+   ]
+  },
+  "cuisson": {
+   "id": "cuisson",
+   "label": "Cuisson du steak",
+   "type": "one",
+   "choices": [
+    {
+     "id": "point",
+     "label": "À point"
+    },
+    {
+     "id": "saignant",
+     "label": "Saignant"
+    },
+    {
+     "id": "bien",
+     "label": "Bien cuit"
+    }
+   ]
+  },
+  "extras": {
+   "id": "extras",
+   "label": "Suppléments",
+   "type": "many",
+   "max": 4,
+   "choices": [
+    {
+     "id": "cheddar",
+     "label": "Cheddar affiné",
+     "price": 1
+    },
+    {
+     "id": "bacon",
+     "label": "Bacon fumé",
+     "price": 1.5
+    },
+    {
+     "id": "oeuf",
+     "label": "Œuf fermier",
+     "price": 1
+    },
+    {
+     "id": "double",
+     "label": "Double steak",
+     "price": 3.5
+    },
+    {
+     "id": "jalap",
+     "label": "Jalapeños",
+     "price": 0.8
+    },
+    {
+     "id": "avocat",
+     "label": "Avocat",
+     "price": 1.5
+    }
+   ]
+  },
+  "sauces": {
+   "id": "sauces",
+   "label": "Sauces",
+   "type": "many",
+   "max": 3,
+   "choices": [
+    {
+     "id": "maison",
+     "label": "Sauce maison",
+     "price": 0.5
+    },
+    {
+     "id": "ketchup",
+     "label": "Ketchup",
+     "price": 0.5
+    },
+    {
+     "id": "mayo",
+     "label": "Mayonnaise fermière",
+     "price": 0.5
+    },
+    {
+     "id": "bbq",
+     "label": "Barbecue fumée",
+     "price": 0.5
+    },
+    {
+     "id": "andalouse",
+     "label": "Andalouse",
+     "price": 0.5
+    }
+   ]
+  },
+  "size": {
+   "id": "size",
+   "label": "Taille",
+   "type": "one",
+   "choices": [
+    {
+     "id": "m",
+     "label": "Moyenne"
+    },
+    {
+     "id": "l",
+     "label": "Grande",
+     "price": 1
+    }
+   ]
+  },
+  "size33": {
+   "id": "size",
+   "label": "Taille",
+   "type": "one",
+   "choices": [
+    {
+     "id": "m",
+     "label": "33 cl"
+    },
+    {
+     "id": "l",
+     "label": "50 cl",
+     "price": 1
+    }
+   ]
+  }
+ },
+ "products": [
+  {
+   "id": "classic",
+   "cat": "burgers",
+   "name": "L'Imprévu Classic",
+   "desc": "Bœuf de la ferme des Tilleuls 150 g, cheddar affiné, oignons confits, cornichons, sauce maison.",
+   "price": 9.9,
+   "emoji": "🍔",
+   "image": "",
+   "bg": "#ffe2b8",
+   "tags": [
+    "best"
+   ],
+   "kcal": 690,
+   "allergens": [
+    "gluten",
+    "lait",
+    "œuf",
+    "moutarde"
+   ],
+   "groups": [
+    "formule",
+    "side",
+    "drink",
+    "pain",
+    "cuisson",
+    "extras"
+   ],
+   "removable": [
+    "Cheddar",
+    "Oignons confits",
+    "Cornichons",
+    "Salade",
+    "Sauce maison"
+   ],
+   "available": true
+  },
+  {
+   "id": "montagnard",
+   "cat": "burgers",
+   "name": "Le Montagnard",
+   "desc": "Bœuf 150 g, raclette fondue, lard fumé, pommes grenaille rôties, crème à l'ail des ours.",
+   "price": 12.5,
+   "emoji": "🧀",
+   "image": "",
+   "bg": "#fff0b3",
+   "tags": [
+    "new"
+   ],
+   "kcal": 890,
+   "allergens": [
+    "gluten",
+    "lait"
+   ],
+   "groups": [
+    "formule",
+    "side",
+    "drink",
+    "pain",
+    "cuisson",
+    "extras"
+   ],
+   "removable": [
+    "Lard fumé",
+    "Pommes grenaille",
+    "Crème à l'ail"
+   ],
+   "available": true
+  },
+  {
+   "id": "fume",
+   "cat": "burgers",
+   "name": "Le Fumé BBQ",
+   "desc": "Bœuf 150 g, bacon, onion ring, cheddar, sauce barbecue fumée au bois de hêtre, piment doux.",
+   "price": 11.9,
+   "emoji": "🔥",
+   "image": "",
+   "bg": "#ffd0c2",
+   "tags": [
+    "spicy"
+   ],
+   "kcal": 820,
+   "allergens": [
+    "gluten",
+    "lait",
+    "moutarde",
+    "céleri"
+   ],
+   "groups": [
+    "formule",
+    "side",
+    "drink",
+    "pain",
+    "cuisson",
+    "extras"
+   ],
+   "removable": [
+    "Bacon",
+    "Onion ring",
+    "Piment"
+   ],
+   "available": true
+  },
+  {
+   "id": "poulet",
+   "cat": "burgers",
+   "name": "Le Poulet Croustillant",
+   "desc": "Filet de poulet fermier pané au corn-flakes, chou rouge croquant, mayo citronnée.",
+   "price": 10.9,
+   "emoji": "🍗",
+   "image": "",
+   "bg": "#ffe7c7",
+   "tags": [],
+   "kcal": 720,
+   "allergens": [
+    "gluten",
+    "œuf"
+   ],
+   "groups": [
+    "formule",
+    "side",
+    "drink",
+    "pain",
+    "extras"
+   ],
+   "removable": [
+    "Chou rouge",
+    "Mayo citronnée",
+    "Salade"
+   ],
+   "available": true
+  },
+  {
+   "id": "veggie",
+   "cat": "burgers",
+   "name": "Le Veggie du Chef",
+   "desc": "Galette pois chiches & betterave, chèvre frais, roquette, pickles d'oignon rouge, miel.",
+   "price": 10.5,
+   "emoji": "🥬",
+   "image": "",
+   "bg": "#d9f2c9",
+   "tags": [
+    "veg"
+   ],
+   "kcal": 610,
+   "allergens": [
+    "gluten",
+    "lait",
+    "sésame"
+   ],
+   "groups": [
+    "formule",
+    "side",
+    "drink",
+    "pain",
+    "extras"
+   ],
+   "removable": [
+    "Chèvre",
+    "Miel",
+    "Pickles d'oignon"
+   ],
+   "available": true
+  },
+  {
+   "id": "brochette",
+   "cat": "wraps",
+   "name": "Brochettes du chef ×2",
+   "desc": "Poulet fermier mariné au paprika fumé, poivrons et oignons grillés à la plancha.",
+   "price": 9.5,
+   "emoji": "🍢",
+   "image": "",
+   "bg": "#ffd8b8",
+   "tags": [
+    "new"
+   ],
+   "kcal": 560,
+   "allergens": [
+    "moutarde"
+   ],
+   "groups": [
+    "formule",
+    "side",
+    "drink",
+    "sauces"
+   ],
+   "removable": [
+    "Poivrons",
+    "Oignons"
+   ],
+   "available": true
+  },
+  {
+   "id": "brochette-v",
+   "cat": "wraps",
+   "name": "Brochettes halloumi & légumes ×2",
+   "desc": "Halloumi grillé, courgette, tomate cerise, marinade citron-thym.",
+   "price": 9.2,
+   "emoji": "🧀",
+   "image": "",
+   "bg": "#f6efc4",
+   "tags": [
+    "veg"
+   ],
+   "kcal": 510,
+   "allergens": [
+    "lait"
+   ],
+   "groups": [
+    "formule",
+    "side",
+    "drink",
+    "sauces"
+   ],
+   "removable": [],
+   "available": true
+  },
+  {
+   "id": "wrap",
+   "cat": "wraps",
+   "name": "Wrap falafel",
+   "desc": "Falafels maison, houmous, crudités, menthe fraîche, sauce yaourt.",
+   "price": 8.9,
+   "emoji": "🌯",
+   "image": "",
+   "bg": "#e7f0c6",
+   "tags": [
+    "veg"
+   ],
+   "kcal": 540,
+   "allergens": [
+    "gluten",
+    "lait",
+    "sésame"
+   ],
+   "groups": [
+    "formule",
+    "side",
+    "drink"
+   ],
+   "removable": [
+    "Sauce yaourt",
+    "Menthe",
+    "Crudités"
+   ],
+   "available": true
+  },
+  {
+   "id": "wrapc",
+   "cat": "wraps",
+   "name": "Wrap poulet César",
+   "desc": "Poulet fermier grillé, parmesan, croûtons, romaine, sauce César.",
+   "price": 9.2,
+   "emoji": "🌮",
+   "image": "",
+   "bg": "#fbe6c4",
+   "tags": [],
+   "kcal": 600,
+   "allergens": [
+    "gluten",
+    "lait",
+    "œuf",
+    "poisson"
+   ],
+   "groups": [
+    "formule",
+    "side",
+    "drink"
+   ],
+   "removable": [
+    "Parmesan",
+    "Croûtons"
+   ],
+   "available": true
+  },
+  {
+   "id": "salade",
+   "cat": "wraps",
+   "name": "Salade fermière",
+   "desc": "Jeunes pousses, chèvre chaud sur toast, noix, pomme, vinaigrette au cidre.",
+   "price": 9.5,
+   "emoji": "🥗",
+   "image": "",
+   "bg": "#d6f0d0",
+   "tags": [
+    "veg"
+   ],
+   "kcal": 480,
+   "allergens": [
+    "gluten",
+    "lait",
+    "fruits à coque"
+   ],
+   "groups": [],
+   "removable": [
+    "Noix",
+    "Toast"
+   ],
+   "available": true
+  },
+  {
+   "id": "frites",
+   "cat": "sides",
+   "name": "Frites maison",
+   "desc": "Pommes de terre de chez Martin, coupées chaque matin, double cuisson.",
+   "price": 3.5,
+   "emoji": "🍟",
+   "image": "",
+   "bg": "#fff1b0",
+   "tags": [
+    "best",
+    "veg"
+   ],
+   "kcal": 380,
+   "allergens": [],
+   "groups": [
+    "size",
+    "sauces"
+   ],
+   "removable": [],
+   "available": true
+  },
+  {
+   "id": "patates",
+   "cat": "sides",
+   "name": "Frites de patate douce",
+   "desc": "Croustillantes, fleur de sel et paprika fumé.",
+   "price": 4.2,
+   "emoji": "🍠",
+   "image": "",
+   "bg": "#ffd9bd",
+   "tags": [
+    "veg"
+   ],
+   "kcal": 410,
+   "allergens": [],
+   "groups": [
+    "size",
+    "sauces"
+   ],
+   "removable": [],
+   "available": true
+  },
+  {
+   "id": "rings",
+   "cat": "sides",
+   "name": "Onion rings",
+   "desc": "Oignons doux en tempura à la bière blonde.",
+   "price": 4.5,
+   "emoji": "🧅",
+   "image": "",
+   "bg": "#fbe3c0",
+   "tags": [
+    "veg"
+   ],
+   "kcal": 450,
+   "allergens": [
+    "gluten"
+   ],
+   "groups": [
+    "size",
+    "sauces"
+   ],
+   "removable": [],
+   "available": true
+  },
+  {
+   "id": "nuggets",
+   "cat": "sides",
+   "name": "Nuggets fermiers ×6",
+   "desc": "Filet de poulet fermier pané maison.",
+   "price": 5.5,
+   "emoji": "🍗",
+   "image": "",
+   "bg": "#ffe5c4",
+   "tags": [],
+   "kcal": 420,
+   "allergens": [
+    "gluten",
+    "œuf"
+   ],
+   "groups": [
+    "sauces"
+   ],
+   "removable": [],
+   "available": true
+  },
+  {
+   "id": "limonade",
+   "cat": "drinks",
+   "name": "Limonade artisanale",
+   "desc": "Brassée dans la vallée, peu sucrée.",
+   "price": 3.5,
+   "emoji": "🍋",
+   "image": "",
+   "bg": "#fff6b3",
+   "tags": [
+    "best"
+   ],
+   "kcal": 120,
+   "allergens": [],
+   "groups": [
+    {
+     "id": "parfum",
+     "label": "Parfum",
+     "type": "one",
+     "always": true,
+     "choices": [
+      {
+       "id": "citron",
+       "label": "Citron"
+      },
+      {
+       "id": "framboise",
+       "label": "Framboise"
+      },
+      {
+       "id": "gingembre",
+       "label": "Gingembre"
+      }
+     ]
+    },
+    "size33"
+   ],
+   "removable": [],
+   "available": true
+  },
+  {
+   "id": "pomme",
+   "cat": "drinks",
+   "name": "Jus de pomme du verger",
+   "desc": "Pur jus pressé au verger voisin.",
+   "price": 3.2,
+   "emoji": "🍎",
+   "image": "",
+   "bg": "#ffd6cf",
+   "tags": [],
+   "kcal": 110,
+   "allergens": [],
+   "groups": [
+    "size33"
+   ],
+   "removable": [],
+   "available": true
+  },
+  {
+   "id": "soda",
+   "cat": "drinks",
+   "name": "Soda",
+   "desc": "33 cl, bien frais.",
+   "price": 2.8,
+   "emoji": "🥤",
+   "image": "",
+   "bg": "#e2e6ff",
+   "tags": [],
+   "kcal": 140,
+   "allergens": [],
+   "groups": [
+    {
+     "id": "parfum",
+     "label": "Parfum",
+     "type": "one",
+     "always": true,
+     "choices": [
+      {
+       "id": "cola",
+       "label": "Cola"
+      },
+      {
+       "id": "zero",
+       "label": "Cola zéro"
+      },
+      {
+       "id": "orange",
+       "label": "Orange"
+      },
+      {
+       "id": "the",
+       "label": "Thé glacé pêche"
+      }
+     ]
+    }
+   ],
+   "removable": [],
+   "available": true
+  },
+  {
+   "id": "eau",
+   "cat": "drinks",
+   "name": "Eau minérale",
+   "desc": "50 cl, plate ou gazeuse.",
+   "price": 1.8,
+   "emoji": "💧",
+   "image": "",
+   "bg": "#d7efff",
+   "tags": [],
+   "kcal": 0,
+   "allergens": [],
+   "groups": [
+    {
+     "id": "type",
+     "label": "Type",
+     "type": "one",
+     "always": true,
+     "choices": [
+      {
+       "id": "plate",
+       "label": "Plate"
+      },
+      {
+       "id": "gaz",
+       "label": "Gazeuse"
+      }
+     ]
+    }
+   ],
+   "removable": [],
+   "available": true
+  },
+  {
+   "id": "cookie",
+   "cat": "desserts",
+   "name": "Cookie géant",
+   "desc": "Chocolat noir et fleur de sel, encore tiède.",
+   "price": 2.9,
+   "emoji": "🍪",
+   "image": "",
+   "bg": "#f3dcc0",
+   "tags": [
+    "best"
+   ],
+   "kcal": 420,
+   "allergens": [
+    "gluten",
+    "lait",
+    "œuf"
+   ],
+   "groups": [],
+   "removable": [],
+   "available": true
+  },
+  {
+   "id": "brownie",
+   "cat": "desserts",
+   "name": "Brownie noix de pécan",
+   "desc": "Fondant à cœur, noix de pécan torréfiées.",
+   "price": 3.5,
+   "emoji": "🍫",
+   "image": "",
+   "bg": "#ead2c4",
+   "tags": [],
+   "kcal": 460,
+   "allergens": [
+    "gluten",
+    "lait",
+    "œuf",
+    "fruits à coque"
+   ],
+   "groups": [],
+   "removable": [],
+   "available": true
+  },
+  {
+   "id": "glace",
+   "cat": "desserts",
+   "name": "Glace fermière",
+   "desc": "Deux boules, lait de la ferme du Val.",
+   "price": 3.9,
+   "emoji": "🍦",
+   "image": "",
+   "bg": "#fde2ef",
+   "tags": [],
+   "kcal": 300,
+   "allergens": [
+    "lait"
+   ],
+   "groups": [
+    {
+     "id": "parfum",
+     "label": "Parfums",
+     "type": "one",
+     "always": true,
+     "choices": [
+      {
+       "id": "vanille",
+       "label": "Vanille"
+      },
+      {
+       "id": "choco",
+       "label": "Chocolat"
+      },
+      {
+       "id": "fraise",
+       "label": "Fraise"
+      },
+      {
+       "id": "mix",
+       "label": "Vanille & chocolat"
+      }
+     ]
+    }
+   ],
+   "removable": [],
+   "available": true
+  },
+  {
+   "id": "ptit",
+   "cat": "kids",
+   "name": "Menu P'tit Imprévu",
+   "desc": "Un plat, un accompagnement, une boisson et une surprise en bois à collectionner.",
+   "price": 7.5,
+   "emoji": "🧒",
+   "image": "",
+   "bg": "#dff3ff",
+   "tags": [],
+   "kcal": 520,
+   "allergens": [
+    "gluten",
+    "lait"
+   ],
+   "groups": [
+    {
+     "id": "plat",
+     "label": "Plat",
+     "type": "one",
+     "always": true,
+     "choices": [
+      {
+       "id": "mini",
+       "label": "Mini cheeseburger",
+       "emoji": "🍔"
+      },
+      {
+       "id": "nug",
+       "label": "4 nuggets fermiers",
+       "emoji": "🍗"
+      },
+      {
+       "id": "wrapk",
+       "label": "Mini wrap veggie",
+       "emoji": "🌯"
+      }
+     ]
+    },
+    {
+     "id": "side",
+     "label": "Accompagnement",
+     "type": "one",
+     "always": true,
+     "choices": [
+      {
+       "id": "frites",
+       "label": "Petite frite",
+       "emoji": "🍟"
+      },
+      {
+       "id": "pomme",
+       "label": "Compote de pomme",
+       "emoji": "🍎"
+      }
+     ]
+    },
+    {
+     "id": "drink",
+     "label": "Boisson",
+     "type": "one",
+     "always": true,
+     "choices": [
+      {
+       "id": "jus",
+       "label": "Jus de pomme",
+       "emoji": "🧃"
+      },
+      {
+       "id": "eau",
+       "label": "Eau",
+       "emoji": "💧"
+      },
+      {
+       "id": "lim",
+       "label": "Limonade",
+       "emoji": "🍋"
+      }
+     ]
+    }
+   ],
+   "removable": [],
+   "available": true
+  }
+ ],
+ "promos": [
+  {
+   "code": "BIENVENUE",
+   "type": "percent",
+   "value": 10,
+   "min": 0,
+   "firstOrder": true,
+   "active": true
+  },
+  {
+   "code": "IMPREVU5",
+   "type": "amount",
+   "value": 5,
+   "min": 30,
+   "firstOrder": false,
+   "active": true
+  }
+ ],
+ "offers": [
+  {
+   "style": "red",
+   "kicker": "Code BIENVENUE",
+   "title": "−10 % sur votre 1ʳᵉ commande",
+   "button": "Appliquer",
+   "action": "promo:BIENVENUE",
+   "emoji": "🎉"
+  },
+  {
+   "style": "yellow",
+   "kicker": "Burger du mois",
+   "title": "Le Montagnard est de retour",
+   "button": "Je le veux",
+   "action": "open:montagnard",
+   "emoji": "🧀"
+  },
+  {
+   "style": "green",
+   "kicker": "Code IMPREVU5",
+   "title": "−5 € dès 30 € d'achat",
+   "button": "Appliquer",
+   "action": "promo:IMPREVU5",
+   "emoji": "💸"
+  },
+  {
+   "style": "dark",
+   "kicker": "Fidélité",
+   "title": "Vos points vous attendent",
+   "button": "Mes récompenses",
+   "action": "go:fidelite",
+   "emoji": "⭐"
+  }
+ ],
+ "bestsellers": [
+  "classic",
+  "montagnard",
+  "brochette",
+  "veggie",
+  "frites",
+  "cookie"
+ ],
+ "upsell": [
+  "frites",
+  "cookie",
+  "limonade",
+  "brownie",
+  "rings"
+ ],
+ "loyalty": {
+  "pointsPerEuro": 10,
+  "welcome": 50,
+  "rewards": [
+   {
+    "id": "frites",
+    "pts": 150,
+    "label": "Frites maison",
+    "emoji": "🍟",
+    "pid": "frites",
+    "menu": false
+   },
+   {
+    "id": "boisson",
+    "pts": 200,
+    "label": "Limonade artisanale",
+    "emoji": "🍋",
+    "pid": "limonade",
+    "menu": false
+   },
+   {
+    "id": "dessert",
+    "pts": 250,
+    "label": "Cookie géant",
+    "emoji": "🍪",
+    "pid": "cookie",
+    "menu": false
+   },
+   {
+    "id": "burger",
+    "pts": 450,
+    "label": "L'Imprévu Classic",
+    "emoji": "🍔",
+    "pid": "classic",
+    "menu": false
+   },
+   {
+    "id": "menu",
+    "pts": 600,
+    "label": "Menu Imprévu Classic",
+    "emoji": "🎁",
+    "pid": "classic",
+    "menu": true
+   }
+  ],
+  "levels": [
+   {
+    "min": 0,
+    "name": "Gourmand",
+    "emoji": "🥉"
+   },
+   {
+    "min": 1000,
+    "name": "Habitué",
+    "emoji": "🥈"
+   },
+   {
+    "min": 3000,
+    "name": "Légende du truck",
+    "emoji": "🥇"
+   }
+  ]
+ },
+ "events": {
+  "types": [
+   "Mariage",
+   "Anniversaire",
+   "Entreprise",
+   "Festival",
+   "Association",
+   "Autre"
+  ],
+  "formulas": [
+   {
+    "id": "party",
+    "name": "Burger party",
+    "pp": 16,
+    "desc": "Un burger au choix + frites maison",
+    "best": false
+   },
+   {
+    "id": "complet",
+    "name": "Menu complet",
+    "pp": 21,
+    "desc": "Burger, frites, boisson artisanale, dessert",
+    "best": true
+   },
+   {
+    "id": "cocktail",
+    "name": "Cocktail street-food",
+    "pp": 26,
+    "desc": "Mini-burgers, wraps, cornets de frites, douceurs — 8 pièces/pers.",
+    "best": false
+   }
+  ],
+  "travelFee": 150,
+  "minBilling": 900,
+  "minGuests": 30,
+  "maxGuests": 300
+ },
+ "github": {
+  "owner": "",
+  "repo": "",
+  "branch": "",
+  "dir": ""
+ }
+}
