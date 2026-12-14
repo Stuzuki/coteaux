@@ -165,19 +165,27 @@ p { margin: 0; }
 }
 .tile:hover .tile__knife { transform: rotate(-10deg) scale(1.03); }
 .tile--wide { background: radial-gradient(ellipse 70% 60% at 50% 85%, #2a1d12, #000 70%); min-height: 680px; border-bottom: 12px solid var(--bg); }
-.tile__knife--xl { width: min(92%, 900px); }
+.tile--wide { background: radial-gradient(ellipse 65% 55% at 50% 70%, #3a2a18, #0a0806 60%, #000); padding-bottom: 48px; }
+.tile__photo {
+  width: min(94%, 1100px); height: auto; margin: 40px auto 0;
+  filter: drop-shadow(0 30px 40px rgba(0,0,0,.8));
+  transition: transform 1s var(--ease);
+}
+.tile--wide:hover .tile__photo { transform: scale(1.02); }
+.tile--wide .tile__sub { max-width: 40ch; text-wrap: balance; }
+.tile__specs {
+  list-style: none; margin: 36px auto 0; padding: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 48px;
+  color: var(--muted); font-size: 15px;
+}
+.tile__specs strong { display: block; color: var(--text); font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
 .tile--glow { background: radial-gradient(circle at 50% 95%, #1a2a17, var(--tile) 65%); }
 .tile--blue { background: radial-gradient(circle at 50% 100%, #0f1f45, #05070d 70%); }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 12px; }
 .tiles .tile { min-height: 560px; }
-
-.trio { position: relative; width: min(80%, 420px); margin: auto auto 40px; height: 220px; }
-.trio svg { position: absolute; left: 0; width: 100%; filter: drop-shadow(0 18px 20px rgba(0,0,0,.7)); transition: transform .8s var(--ease); }
-.trio svg:nth-child(1) { top: 20px; transform: rotate(-20deg); }
-.trio svg:nth-child(2) { top: 80px; transform: rotate(-8deg) scale(.85); }
-.trio svg:nth-child(3) { top: 140px; transform: rotate(4deg) scale(.7); }
-.tile:hover .trio svg:nth-child(1) { transform: rotate(-24deg) translateY(-6px); }
-.tile:hover .trio svg:nth-child(3) { transform: rotate(8deg) scale(.7) translateY(6px); }
+.product__media img { width: 100%; height: auto; filter: drop-shadow(0 14px 16px rgba(0,0,0,.6)); transition: transform .6s var(--ease); }
+.product:hover .product__media img { transform: scale(1.05); }
+.cart-item__thumb img { width: 100%; height: auto; }
 
 .whetstone { position: relative; width: min(80%, 440px); margin: auto auto 64px; height: 150px; }
 .whetstone span {
