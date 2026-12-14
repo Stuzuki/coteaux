@@ -1,6 +1,7 @@
 {
 // ---------- Catalogue (exemples) ----------
 const PRODUCTS = [
+  { id: 9, name: "Le Coffret Gravé", cats: ["coffret", "cuisine", "damas"], img: "assets/coffret-5-couteaux.webp", price: 389, meta: "Filet, office, santoku, désosseur et couperet damas · Gravure offerte", tag: "Coffret signature" },
   { id: 1, name: "Chef Damas Nordique 21 cm", cats: ["cuisine", "damas"], shape: "knife-chef", price: 329, meta: "Damas 67 couches · Manche ébène", blade: "url(#damas)", handle: "#0c0a09", tag: "Nouveau" },
   { id: 2, name: "Santoku Kiri 18 cm", cats: ["cuisine"], shape: "knife-chef", price: 179, meta: "Acier VG-10 · Manche chêne fumé", handle: "#3f2a1d" },
   { id: 3, name: "Office 9 cm", cats: ["cuisine"], shape: "knife-chef", price: 89, meta: "Inox X50 · Manche hêtre", handle: "#a16207" },
@@ -9,7 +10,6 @@ const PRODUCTS = [
   { id: 6, name: "Pliant Damas Prestige", cats: ["poche", "damas"], shape: "knife-pocket", price: 259, meta: "Damas · Bois de cerf", blade: "url(#damas)", handle: "#8b6b4a", tag: "Édition limitée" },
   { id: 7, name: "Trappeur 12", cats: ["chasse"], shape: "knife-hunt", price: 199, meta: "Acier N690 · Micarta vert · Fourreau cuir", handle: "#1f2a1d" },
   { id: 8, name: "Bushcraft Ardennes", cats: ["chasse"], shape: "knife-hunt", price: 169, meta: "Acier carbone 1095 · Noyer", handle: "#5b3a1e" },
-  { id: 9, name: "Coffret Brigade", cats: ["coffret", "cuisine"], shape: "knife-chef", price: 449, meta: "Chef, santoku et office · Gravure offerte", handle: "#292524", tag: "Idée cadeau" },
   { id: 10, name: "Coffret Découverte", cats: ["coffret", "poche"], shape: "knife-pocket", price: 169, meta: "Pliant, étui cuir et pierre d'affûtage", handle: "#57534e" },
 ];
 const QUICK_LINKS = [
@@ -28,7 +28,9 @@ const euro = (n) => n.toLocaleString("fr-FR", { style: "currency", currency: "EU
 const byId = (id) => PRODUCTS.find((p) => p.id === id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const knifeSvg = (p) =>
-  `<svg viewBox="0 0 400 80" style="--handle:${p.handle};${p.blade ? `--blade:${p.blade}` : ""}" aria-hidden="true"><use href="#${p.shape}"/></svg>`;
+  p.img
+    ? `<img src="${p.img}" alt="" loading="lazy" />`
+    : `<svg viewBox="0 0 400 80" style="--handle:${p.handle};${p.blade ? `--blade:${p.blade}` : ""}" aria-hidden="true"><use href="#${p.shape}"/></svg>`;
 
 // ---------- Boutique ----------
 let currentFilter = "all";
