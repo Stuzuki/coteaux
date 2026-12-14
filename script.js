@@ -1,7 +1,12 @@
 {
 // ---------- Catalogue (exemples) ----------
 const PRODUCTS = [
-  { id: 9, name: "Le Coffret Gravé", cats: ["coffret", "cuisine", "damas"], img: "assets/coffret-5-couteaux.webp", price: 389, meta: "Filet, office, santoku, désosseur et couperet damas · Gravure offerte", tag: "Coffret signature" },
+  { id: 9, name: "Le Coffret Gravé", cats: ["coffret", "grave", "cuisine", "damas"], img: "assets/coffret-5-couteaux.webp", price: 389, meta: "Filet, office, santoku, désosseur et couperet damas · Gravure offerte", tag: "Coffret signature" },
+  { id: 11, name: "Couteau à filet gravé", cats: ["grave", "cuisine"], img: "assets/couteau-filet.webp", solo: true, price: 89, meta: "Lame fine et souple pour lever les filets · Gravure offerte" },
+  { id: 12, name: "Couteau d'office gravé", cats: ["grave", "cuisine"], img: "assets/couteau-office.webp", solo: true, price: 59, meta: "Le petit couteau de tous les jours · Gravure offerte" },
+  { id: 13, name: "Santoku gravé", cats: ["grave", "cuisine"], img: "assets/couteau-santoku.webp", solo: true, price: 99, meta: "Lame alvéolée, les aliments n'accrochent pas · Gravure offerte" },
+  { id: 14, name: "Désosseur gravé", cats: ["grave", "cuisine"], img: "assets/couteau-desosseur.webp", solo: true, price: 79, meta: "Pointe fine pour travailler au plus près de l'os · Gravure offerte" },
+  { id: 15, name: "Couperet damas gravé", cats: ["grave", "cuisine", "damas"], img: "assets/couteau-couperet.webp", solo: true, price: 129, meta: "Lame large en damas pour trancher et hacher · Gravure offerte" },
   { id: 1, name: "Chef Damas Nordique 21 cm", cats: ["cuisine", "damas"], shape: "knife-chef", price: 329, meta: "Damas 67 couches · Manche ébène", blade: "url(#damas)", handle: "#0c0a09", tag: "Nouveau" },
   { id: 2, name: "Santoku Kiri 18 cm", cats: ["cuisine"], shape: "knife-chef", price: 179, meta: "Acier VG-10 · Manche chêne fumé", handle: "#3f2a1d" },
   { id: 3, name: "Office 9 cm", cats: ["cuisine"], shape: "knife-chef", price: 89, meta: "Inox X50 · Manche hêtre", handle: "#a16207" },
@@ -16,6 +21,7 @@ const QUICK_LINKS = [
   ["Couteaux en acier damas", "#boutique", "damas"],
   ["Affûtage offert à vie", "#services"],
   ["Coffrets cadeaux", "#boutique", "coffret"],
+  ["Couteaux gravés à votre nom", "#boutique", "grave"],
   ["Questions fréquentes", "#faq"],
   ["Venir à l'atelier", "#contact"],
 ];
@@ -29,7 +35,7 @@ const byId = (id) => PRODUCTS.find((p) => p.id === id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const knifeSvg = (p) =>
   p.img
-    ? `<img src="${p.img}" alt="" loading="lazy" />`
+    ? `<img src="${p.img}"${p.solo ? ' class="solo"' : ""} alt="" loading="lazy" />`
     : `<svg viewBox="0 0 400 80" style="--handle:${p.handle};${p.blade ? `--blade:${p.blade}` : ""}" aria-hidden="true"><use href="#${p.shape}"/></svg>`;
 
 // ---------- Boutique ----------

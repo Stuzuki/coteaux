@@ -179,12 +179,16 @@ p { margin: 0; }
   color: var(--muted); font-size: 15px;
 }
 .tile__specs strong { display: block; color: var(--text); font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+.tile__more { display: inline-block; margin-top: 28px; color: var(--blue); font-size: 17px; }
+.tile__more:hover { text-decoration: underline; }
 .tile--glow { background: radial-gradient(circle at 50% 95%, #1a2a17, var(--tile) 65%); }
 .tile--blue { background: radial-gradient(circle at 50% 100%, #0f1f45, #05070d 70%); }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 12px; }
 .tiles .tile { min-height: 560px; }
 .product__media img { width: 100%; height: auto; filter: drop-shadow(0 14px 16px rgba(0,0,0,.6)); transition: transform .6s var(--ease); }
 .product:hover .product__media img { transform: scale(1.05); }
+.product__media img.solo { width: 108%; max-width: none; transform: rotate(-12deg); }
+.product:hover .product__media img.solo { transform: rotate(-6deg) scale(1.05); }
 .cart-item__thumb img { width: 100%; height: auto; }
 
 .whetstone { position: relative; width: min(80%, 440px); margin: auto auto 64px; height: 150px; }
